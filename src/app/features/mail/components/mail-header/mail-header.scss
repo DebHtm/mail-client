@@ -1,0 +1,67 @@
+@use '../../../../../styles/controls' as controls;
+@use '../../../../../styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logoblock {
+  display: flex;
+  align-items: center;
+  gap: t.$spacing-2;
+}
+
+.logo img {
+  display: block;
+  width: controls.$avatar-sm;
+  height: controls.$avatar-sm;
+  object-fit: contain;
+}
+
+.logoH {
+  font-weight: t.$font-weight-bold;
+}
+
+.user img {
+  display: block;
+  width: controls.$avatar-sm;
+  height: controls.$avatar-sm;
+  object-fit: contain;
+}
+
+.input-wrapper {
+  background-color: t.$surface;
+  border-radius: t.$radius-lg;
+  height: controls.$input-height;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 600px;
+  padding-left: t.$spacing-2;
+  padding-right: t.$spacing-2;
+}
+
+.icon {
+  width: controls.$avatar-sm;
+  height: controls.$avatar-sm;
+}
+
+.input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+
+.input:focus {
+  outline: none;
+}

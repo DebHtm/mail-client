@@ -14,10 +14,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should render the mail layout and header', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, mail-client');
+    expect(compiled.querySelector('app-mail-layout app-mail-header header')).not.toBeNull();
+    expect(compiled.querySelector('.logoH')?.textContent).toContain('Mail');
   });
 });

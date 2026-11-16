@@ -1,0 +1,132 @@
+@use '../../../../../styles/tokens' as t;
+@use '../../../../../styles/layout' as layout;
+@use '../../../../../styles/controls' as controls;
+
+:host {
+  display: block;
+  width: layout.$sidebar-width;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.sidebar {
+  color: t.$text-secondary;
+}
+
+.sidebar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: controls.$button-height-lg;
+  margin-bottom: t.$spacing-6;
+  padding: t.$spacing-3 t.$spacing-4;
+  border: 0;
+  border-radius: t.$radius-lg;
+  background-color: t.$primary;
+  color: t.$text-inverse;
+  font-weight: t.$font-weight-semibold;
+  cursor: pointer;
+  transition: background-color t.$transition-fast;
+
+  &:hover {
+    background-color: t.$primary-hover;
+  }
+
+  &:active {
+    background-color: t.$primary-active;
+  }
+}
+
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: t.$spacing-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: t.$spacing-3;
+  min-height: controls.$button-height-lg;
+  padding: t.$spacing-3 t.$spacing-4;
+  border-radius: t.$radius-lg;
+  color: inherit;
+  font-size: t.$font-size-lg;
+  line-height: t.$line-height-normal;
+  text-decoration: none;
+  transition: background-color t.$transition-fast, color t.$transition-fast;
+
+  &:hover {
+    background-color: t.$surface-secondary;
+    color: t.$text-primary;
+  }
+
+  &--active {
+    background-color: t.$surface;
+    color: t.$text-primary;
+    font-weight: t.$font-weight-semibold;
+
+    .sidebar__badge {
+      color: t.$primary;
+    }
+
+    &:hover {
+      background-color: t.$surface;
+    }
+  }
+}
+
+.sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sidebar__badge {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar__section {
+  margin-top: t.$spacing-8;
+  color: t.$text-primary;
+}
+
+.sidebar__section-title {
+  margin: 0 0 t.$spacing-3;
+  padding-inline: t.$spacing-4;
+  color: t.$text-secondary;
+  font-size: t.$font-size-base;
+  font-weight: t.$font-weight-semibold;
+  line-height: t.$line-height-normal;
+  letter-spacing: 0.04em;
+}
+
+.sidebar__dot {
+  width: t.$spacing-2;
+  height: t.$spacing-2;
+  flex-shrink: 0;
+  border-radius: t.$radius-full;
+
+  &--purple {
+    background-color: t.$workspace-work;
+  }
+
+  &--orange {
+    background-color: t.$workspace-finance;
+  }
+
+  &--teal {
+    background-color: t.$workspace-personal;
+  }
+}
+
+.sidebar__btn:focus-visible,
+.sidebar__link:focus-visible {
+  outline: 2px solid t.$primary;
+  outline-offset: 2px;
+}

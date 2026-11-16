@@ -1,0 +1,102 @@
+@use '../../../../../styles/controls' as controls;
+@use '../../../../../styles/tokens' as t;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mail-list__item {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  list-style: none;
+}
+
+.mail-card {
+  display: flex;
+  align-items: flex-start;
+  gap: t.$spacing-3;
+  min-width: 0;
+  padding: t.$spacing-6 t.$spacing-4;
+  border-radius: t.$radius-md;
+  color: t.$text-primary;
+  transition: background-color t.$transition-fast;
+
+  &:hover {
+    background-color: t.$surface;
+  }
+}
+
+.mail-list__user {
+  display: block;
+  width: controls.$avatar-lg;
+  height: controls.$avatar-lg;
+  flex-shrink: 0;
+  border-radius: t.$radius-full;
+  background-color: t.$success-light;
+  object-fit: cover;
+}
+
+.mail-card__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.mail-card__header {
+  display: flex;
+  align-items: baseline;
+  gap: t.$spacing-4;
+}
+
+.mail-card__sender {
+  flex: 1;
+  min-width: 0;
+  font-size: t.$font-size-lg;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-normal;
+}
+
+.mail-card__date {
+  flex-shrink: 0;
+  color: t.$text-secondary;
+  font-size: t.$font-size-base;
+  line-height: t.$line-height-normal;
+  white-space: nowrap;
+}
+
+.mail-card__subject,
+.mail-card__preview {
+  margin: 0;
+  font-size: t.$font-size-lg;
+  font-weight: t.$font-weight-regular;
+  line-height: t.$line-height-normal;
+}
+
+.mail-card__sender,
+.mail-card__subject,
+.mail-card__preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-card__preview {
+  color: t.$text-secondary;
+}
+
+@media (max-width: 480px) {
+  .mail-card {
+    gap: t.$spacing-2;
+    padding: t.$spacing-4 t.$spacing-2;
+  }
+
+  .mail-list__user {
+    width: controls.$avatar-md;
+    height: controls.$avatar-md;
+  }
+
+  .mail-card__header {
+    gap: t.$spacing-2;
+  }
+}

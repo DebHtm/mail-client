@@ -1,0 +1,232 @@
+@use '../../../../../styles/controls' as controls;
+@use '../../../../../styles/tokens' as t;
+
+.mail-view__user {
+  display: block;
+  width: controls.$avatar-lg;
+  height: controls.$avatar-lg;
+  flex-shrink: 0;
+  border-radius: t.$radius-full;
+  background-color: t.$primary-light;
+  object-fit: cover;
+}
+
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.mail-view {
+  display: flex;
+  flex-direction: column;
+  gap: t.$spacing-6;
+  width: 100%;
+  min-width: 0;
+  min-height: 720px;
+  padding: t.$spacing-8;
+  border-radius: t.$radius-2xl;
+  background: t.$surface;
+  color: t.$text-primary;
+}
+
+.mail-view__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: t.$spacing-4;
+  margin-bottom: t.$spacing-6;
+}
+
+.mail-view__actions,
+.mail-view__quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$spacing-2;
+}
+
+.mail-view__action-btn,
+.mail-view__chip {
+  min-height: controls.$button-height-lg;
+  padding: t.$spacing-3 t.$spacing-4;
+  border: 1px solid t.$border;
+  border-radius: t.$radius-md;
+  background: t.$surface;
+  color: t.$text-primary;
+  line-height: t.$line-height-normal;
+  cursor: pointer;
+  transition: background-color t.$transition-fast, border-color t.$transition-fast;
+
+  &:hover {
+    background: t.$primary-soft;
+    border-color: t.$border-strong;
+  }
+}
+
+.mail-view__date,
+.mail-view__meta {
+  color: t.$text-secondary;
+  font-size: t.$font-size-base;
+}
+
+.mail-view__subject {
+  margin: 0 0 t.$spacing-4;
+  font-size: clamp(24px, 2.2vw, 36px);
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.mail-view__sender {
+  display: flex;
+  align-items: center;
+  gap: t.$spacing-3;
+}
+
+.mail-view__sender-info {
+  display: flex;
+  flex-direction: column;
+  gap: t.$spacing-1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mail-view__sender-name {
+  font-size: t.$font-size-lg;
+  font-weight: t.$font-weight-bold;
+}
+
+.mail-view__body {
+  min-width: 0;
+  font-size: t.$font-size-lg;
+  overflow-wrap: anywhere;
+}
+
+.mail-view__summary {
+  margin-bottom: t.$spacing-6;
+  padding: t.$spacing-4 t.$spacing-5;
+  border-radius: t.$radius-lg;
+  background: t.$primary-light;
+  color: t.$primary-active;
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    font-weight: t.$font-weight-medium;
+  }
+}
+
+.mail-view__text {
+  line-height: t.$line-height-relaxed;
+
+  p {
+    margin: 0 0 t.$spacing-4;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.mail-view__footer {
+  display: flex;
+  flex-direction: column;
+  gap: t.$spacing-3;
+  margin-top: auto;
+  padding-top: t.$spacing-8;
+}
+
+.mail-view__chip {
+  border-radius: t.$radius-full;
+  padding-inline: t.$spacing-5;
+}
+
+.mail-view__reply-form {
+  display: flex;
+  align-items: center;
+  gap: t.$spacing-3;
+  padding: t.$spacing-2;
+  border: 1px solid t.$border-strong;
+  border-radius: t.$radius-xl;
+
+  &:focus-within {
+    border-color: t.$primary;
+    box-shadow: t.$shadow-focus;
+  }
+}
+
+.mail-view__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: controls.$input-height;
+  padding: t.$spacing-2 t.$spacing-4;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: t.$text-primary;
+
+  &::placeholder {
+    color: t.$text-secondary;
+  }
+}
+
+.mail-view__submit-btn {
+  flex-shrink: 0;
+  min-height: controls.$button-height-lg;
+  padding: t.$spacing-3 t.$spacing-6;
+  border: 0;
+  border-radius: t.$radius-lg;
+  background: t.$primary;
+  color: t.$text-inverse;
+  font-weight: t.$font-weight-semibold;
+  cursor: pointer;
+  transition: background-color t.$transition-fast;
+
+  &:hover {
+    background: t.$primary-hover;
+  }
+
+  &:active {
+    background: t.$primary-active;
+  }
+}
+
+button:focus-visible {
+  outline: 2px solid t.$primary;
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 768px) {
+  .mail-view {
+    min-height: 0;
+    padding: t.$spacing-4;
+    border-radius: t.$radius-lg;
+  }
+}
+
+@media (max-width: 480px) {
+  .mail-view__reply-form {
+    flex-wrap: wrap;
+  }
+
+  .mail-view__submit-btn {
+    width: 100%;
+  }
+}

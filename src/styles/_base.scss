@@ -1,0 +1,24 @@
+@use './tokens' as t;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: t.$font-primary;
+  font-size: t.$font-size-base;
+  font-weight: t.$font-weight-regular;
+  line-height: t.$line-height-normal;
+  color: t.$text-primary;
+  background-color: t.$background;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}

@@ -1,0 +1,108 @@
+// Colors: primary
+$primary: #4235e8;
+$primary-hover: #3528d4;
+$primary-active: #2b20b8;
+$primary-light: #eeeeff;
+$primary-soft: #f5f4ff;
+
+// Backgrounds
+$background: #f4f5f7;
+$surface: #ffffff;
+$surface-secondary: #f8f9fb;
+
+// Text
+$text-primary: #191a20;
+$text-secondary: #6f7482;
+$text-muted: #969ba7;
+$text-inverse: #ffffff;
+
+// Borders
+$border: #e7e9ee;
+$border-strong: #d9dce4;
+
+// Status
+$success: #0d806e;
+$success-light: #e0f4ef;
+$warning: #c66a16;
+$warning-light: #fff0df;
+$danger: #dc4545;
+$danger-light: #fdeaea;
+$info: #4777d9;
+
+// Workspace colors
+$workspace-work: #4235e8;
+$workspace-finance: #c65a0a;
+$workspace-personal: #087f70;
+
+// Font families (font files must be connected separately)
+$font-primary: 'Inter', sans-serif;
+$font-secondary: 'Roboto', sans-serif;
+$font-monospace: 'JetBrains Mono', monospace;
+
+// Font sizes
+$font-size-xs: 11px;
+$font-size-sm: 12px;
+$font-size-base: 14px;
+$font-size-md: 15px;
+$font-size-lg: 16px;
+$font-size-xl: 18px;
+$font-size-2xl: 20px;
+$font-size-3xl: 24px;
+$font-size-4xl: 30px;
+$font-size-5xl: 36px;
+
+// Font weights
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line heights
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.7;
+
+// Spacing
+$spacing-0: 0;
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-7: 28px;
+$spacing-8: 32px;
+$spacing-10: 40px;
+$spacing-12: 48px;
+$spacing-16: 64px;
+$spacing-20: 80px;
+
+// Border radius
+$radius-xs: 4px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-xl: 20px;
+$radius-2xl: 24px;
+$radius-full: 9999px;
+
+// Shadows
+$shadow-xs: 0 1px 2px rgba(20, 20, 30, 0.04);
+$shadow-sm: 0 2px 6px rgba(20, 20, 30, 0.05);
+$shadow-md: 0 4px 12px rgba(20, 20, 30, 0.07);
+$shadow-lg: 0 8px 24px rgba(20, 20, 30, 0.08);
+$shadow-focus: 0 0 0 3px rgba(66, 53, 232, 0.15);
+
+// Transitions
+$transition-fast: 150ms ease;
+$transition-normal: 200ms ease;
+$transition-slow: 300ms ease;
+
+// Z-index
+$z-base: 1;
+$z-dropdown: 10;
+$z-sticky: 20;
+$z-overlay: 100;
+$z-modal: 200;
+$z-tooltip: 300;

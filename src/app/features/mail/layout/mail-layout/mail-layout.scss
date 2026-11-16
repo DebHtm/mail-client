@@ -1,0 +1,30 @@
+@use '../../../../../styles/tokens' as t;
+
+.app-shell {
+  width: 100%;
+  min-height: 100dvh;
+  padding: t.$spacing-6; // 24px
+  display: flex;
+  flex-direction: column;
+  gap: t.$spacing-6;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding: t.$spacing-4; // 16px
+  }
+}
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.conteiner {
+  display: flex;
+  align-items: stretch;
+  gap: t.$spacing-6;
+  min-width: 0;
+  flex: 1;
+}
+
