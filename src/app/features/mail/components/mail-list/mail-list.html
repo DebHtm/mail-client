@@ -1,14 +1,31 @@
 <div class="listcontainer">
-  <section class="listcontainer__leters">
-    <h2>НУЖЕН ОТВЕТ · 2</h2>
-    <app-mail-cardleter />
-  </section>
-  <section class="listcontainer__leters">
-    <h2>СЕГОДНЯ</h2>
-    <app-mail-cardleter />
-  </section>
-  <section class="listcontainer__leters">
-    <h2>ВСЕ</h2>
-    <app-mail-cardleter />
-  </section>
+  @if (unreadMails().length) {
+    <section class="listcontainer__leters">
+      <h2>НЕПРОЧИТАННЫЕ · {{ unreadMails().length }}</h2>
+
+      @for (mail of unreadMails(); track mail.id) {
+        <app-mail-cardleter [mail]="mail" (mailSelected)="mailSelected.emit($event)" />
+      }
+    </section>
+  }
+
+  @if (todayMails().length) {
+    <section class="listcontainer__leters">
+      <h2>СЕГОДНЯ</h2>
+
+      @for (mail of todayMails(); track mail.id) {
+        <app-mail-cardleter [mail]="mail" (mailSelected)="mailSelected.emit($event)" />
+      }
+    </section>
+  }
+
+  @if (earlierMails().length) {
+    <section class="listcontainer__leters">
+      <h2>РАНЕЕ</h2>
+
+      @for (mail of earlierMails(); track mail.id) {
+        <app-mail-cardleter [mail]="mail" (mailSelected)="mailSelected.emit($event)" />
+      }
+    </section>
+  }
 </div>

@@ -32,17 +32,13 @@
         "Лучше в пятницу",
         "Предложить другое время"
       ],
-      "createdAt": "2026-11-16T09:41:00+01:00"
+      "createdAt": "2026-11-20T09:41:00+01:00"
     },
     {
       "id": "mail-102",
       "folder": "inbox",
-      "space": {
-        "id": "work",
-        "label": "Работа",
-        "color": "purple"
-      },
-      "isRead": false,
+      "space": null,
+      "isRead": true,
       "needsReply": true,
       "sender": {
         "name": "Макс Савчук",
@@ -71,12 +67,8 @@
     {
       "id": "mail-103",
       "folder": "inbox",
-      "space": {
-        "id": "finance",
-        "label": "Финансы",
-        "color": "orange"
-      },
-      "isRead": false,
+      "space": null,
+      "isRead": true,
       "needsReply": false,
       "sender": {
         "name": "Бухгалтерия",
@@ -104,11 +96,7 @@
     {
       "id": "mail-104",
       "folder": "inbox",
-      "space": {
-        "id": "personal",
-        "label": "Личное",
-        "color": "teal"
-      },
+      "space": null,
       "isRead": true,
       "needsReply": false,
       "sender": {
@@ -137,12 +125,8 @@
     {
       "id": "mail-105",
       "folder": "inbox",
-      "space": {
-        "id": "work",
-        "label": "Работа",
-        "color": "purple"
-      },
-      "isRead": false,
+      "space": null,
+      "isRead": true,
       "needsReply": false,
       "sender": {
         "name": "Елена Мороз",
@@ -175,7 +159,7 @@
         "label": "Финансы",
         "color": "orange"
       },
-      "isRead": false,
+      "isRead": true,
       "needsReply": false,
       "sender": {
         "name": "Figma Billing",
@@ -225,6 +209,23 @@
       ],
       "quickReplies": [],
       "createdAt": "2026-11-16T12:00:00+01:00"
+    }
+  ],
+  "space": [
+    {
+      "id": 2452,
+      "name": "Работа",
+      "color": "purple"
+    },
+    {
+      "id": 2567,
+      "name": "Финансы",
+      "color": "orange"
+    },
+    {
+      "id": 1234,
+      "name": "Личное",
+      "color": "teal"
     }
   ]
 }

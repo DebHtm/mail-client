@@ -1,0 +1,35 @@
+<div>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label for="space-name">Название пространства</label>
+
+  <input
+    id="space-name"
+    type="text"
+    formControlName="name"
+    placeholder="Например, Учёба"
+  />
+
+  <fieldset>
+    <legend>Цвет пространства</legend>
+
+    @for (color of colors; track color.value) {
+      <label>
+        <input
+          type="radio"
+          formControlName="color"
+          [value]="color.value"
+        />
+        {{ color.label }}
+      </label>
+    }
+  </fieldset>
+
+  <button type="submit" [disabled]="!form.controls.name.value.trim()">
+    Создать пространство
+  </button>
+
+  <button type="button" (click)="cancelled.emit()">
+    Отмена
+  </button>
+</form>
+</div>

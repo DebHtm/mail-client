@@ -1,16 +1,27 @@
-<li class="mail-list__item">
-  <article class="mail-card">
-    <img src="images/user.png" alt="user" class="mail-list__user">
+<ul>
+  <li class="mail-list__item">
+    <article
+      class="mail-card"
+      role="button"
+      tabindex="0"
+      (click)="mailSelected.emit(mail().id)"
+      (keydown.enter)="mailSelected.emit(mail().id)"
+      (keydown.space)="$event.preventDefault(); mailSelected.emit(mail().id)"
+    >
+      <img src="images/user.png" alt="user" class="mail-list__user" />
 
-    <div class="mail-card__content">
-      <div class="mail-card__header">
-        <span class="mail-card__sender">Макс Савчук</span>
-        <time class="mail-card__date" datetime="2026-11-15">Вчера</time>
+      <div class="mail-card__content">
+        <div class="mail-card__header">
+          <span class="mail-card__sender">{{ mail().sender.name }}</span>
+          <time class="mail-card__date" [attr.datetime]="mail().createdAt">{{
+            mail().createdAt | date: 'dd.MM.yyyy'
+          }}</time>
+        </div>
+
+        <h3 class="mail-card__subject">{{ mail().subject }}</h3>
+
+        <p class="mail-card__preview">{{ mail().preview }}</p>
       </div>
-
-      <h3 class="mail-card__subject">Ревью pull request</h3>
-
-      <p class="mail-card__preview">Поправил замечания, посмотри когда будет время.</p>
-    </div>
-  </article>
-</li>
+    </article>
+  </li>
+</ul>

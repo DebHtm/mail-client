@@ -1,6 +1,32 @@
 @use '../../../../../styles/controls' as controls;
 @use '../../../../../styles/tokens' as t;
 
+.mail-view__space-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: t.$spacing-3;
+  color: t.$text-secondary;
+
+  select {
+    max-width: 100%;
+    min-height: controls.$input-height;
+    padding: t.$spacing-2 t.$spacing-3;
+    border: 1px solid t.$border-strong;
+    border-radius: t.$radius-sm;
+    background: t.$surface;
+    color: t.$text-primary;
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid t.$primary;
+      outline-offset: 2px;
+    }
+  }
+
+  p { color: t.$danger; margin: 0; }
+}
+
 .mail-view__user {
   display: block;
   width: controls.$avatar-lg;

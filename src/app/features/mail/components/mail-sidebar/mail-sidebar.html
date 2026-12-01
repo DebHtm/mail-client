@@ -3,59 +3,47 @@
 
   <nav class="sidebar__nav">
     <ul class="sidebar__list">
-      <li class="sidebar__item">
-        <a href="/" class="sidebar__link sidebar__link--active" aria-current="page">
-          <span class="sidebar__label">Входящие</span>
-          <span class="sidebar__badge">2</span>
-        </a>
-      </li>
-      <li class="sidebar__item">
-        <a href="/" class="sidebar__link">
-          <span class="sidebar__label">Отложено</span>
-          <span class="sidebar__badge">2</span>
-        </a>
-      </li>
-      <li class="sidebar__item">
-        <a href="/" class="sidebar__link">
-          <span class="sidebar__label">Отправлено</span>
-          <span class="sidebar__badge">2</span>
-        </a>
-      </li>
-      <li class="sidebar__item">
-        <a href="/" class="sidebar__link">
-          <span class="sidebar__label">Черновики</span>
-          <span class="sidebar__badge">2</span>
-        </a>
-      </li>
-      <li class="sidebar__item">
-        <a href="/" class="sidebar__link">
-          <span class="sidebar__label">Архив</span>
-          <span class="sidebar__badge">2</span>
-        </a>
-      </li>
-    </ul>
-
-    <div class="sidebar__section">
+      @for (folder of folders; track folder.id) {
+        <li class="sidebar__item">
+          <a
+            routerLink="/mail"
+            [queryParams]="{ folder: folder.id }"
+            queryParamsHandling="merge"
+            class="sidebar__link"
+            [class.sidebar__link--active]="selectedFolder() === folder.id"
+            [attr.aria-current]="selectedFolder() === folder.id ? 'page' : null"
+          >
+            <span class="sidebar__label">{{ folder.label }}</span>
+            <span class="sidebar__badge">{{ folderCounts()[folder.id] }}</span>
+          </a>
+        </li>
+      }
+    </ul>    <div class="sidebar__section">
       <h2 class="sidebar__section-title">ПРОСТРАНСТВА</h2>
+      <button
+        type="button"
+        class="sidebar__btn"
+        (click)="spaceFormRequested.emit()"
+      >
+        Добавить пространство
+      </button>
       <ul class="sidebar__list">
         <li class="sidebar__item">
-          <a href="/" class="sidebar__link">
-            <span class="sidebar__dot sidebar__dot--purple" aria-hidden="true"></span>
-            <span class="sidebar__label">Работа</span>
+          <a routerLink="/mail" [queryParams]="{ space: null }" queryParamsHandling="merge"
+            class="sidebar__link" [class.sidebar__link--active]="selectedSpace() === null">
+            Все пространства
           </a>
         </li>
-        <li class="sidebar__item">
-          <a href="/" class="sidebar__link">
-            <span class="sidebar__dot sidebar__dot--orange" aria-hidden="true"></span>
-            <span class="sidebar__label">Финансы</span>
-          </a>
-        </li>
-        <li class="sidebar__item">
-          <a href="/" class="sidebar__link">
-            <span class="sidebar__dot sidebar__dot--teal" aria-hidden="true"></span>
-            <span class="sidebar__label">Личное</span>
-          </a>
-        </li>
+        @for (spac of workSpace(); track spac.id) {
+          <li class="sidebar__item">
+            <a routerLink="/mail" [queryParams]="{ space: spaceId(spac.id) }" queryParamsHandling="merge"
+              class="sidebar__link" [class.sidebar__link--active]="selectedSpace() === spaceId(spac.id)"
+              [attr.aria-current]="selectedSpace() === spaceId(spac.id) ? 'page' : null">
+              <span class="sidebar__dot sidebar__dot--{{ spac.color }}" aria-hidden="true"></span>
+              <span class="sidebar__label">{{ spac.name }}</span>
+            </a>
+          </li>
+        }
       </ul>
     </div>
   </nav>

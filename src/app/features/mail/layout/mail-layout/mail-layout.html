@@ -1,8 +1,45 @@
 <div class="app-shell">
   <app-mail-header />
   <div class="conteiner">
-    <app-mail-sidebar />
-    <app-mail-list />
-    <app-mail-info />
+    @if (store.loading()) {
+      <p>Loading....</p>
+    } @else if (store.error()) {
+      <h1>{{ store.error() }}</h1>
+    } @else {
+      <app-mail-sidebar
+        [workSpace]="store.spaces()"
+        [selectedFolder]="store.folder()"
+        [selectedSpace]="store.selectedSpace()"
+        [folderCounts]="store.folderCounts()"
+        (spaceFormRequested)="spaceFormOpen.update((open) => !open)"
+      />
+      @if (store.spacesError(); as error) {
+        <p role="alert">{{ error }}</p>
+      }
+      @if (!store.visibleMails().length) {
+        <p role="status">В этой папке пока нет писем</p>
+      }
+      <app-mail-list
+        [unreadMails]="store.groupedMails().unread"
+        [todayMails]="store.groupedMails().today"
+        [earlierMails]="store.groupedMails().earlier"
+        (mailSelected)="openMail($event)"
+      />
+      @if (store.selectedMail(); as mail) {
+        <app-mail-info
+          [mail]="mail"
+          [spaces]="store.spaces()"
+          [savingSpace]="store.assigningSpace()"
+          [spaceError]="store.assignmentError()"
+          (spaceChanged)="store.assignSpace(mail.id, $event)"
+        />
+      }
+    }
   </div>
+  @if (spaceFormOpen()) {
+    <app-mail-space
+      (spaceCreated)="store.addSpace($event.name, $event.color)"
+      (cancelled)="spaceFormOpen.update((open) => !open)"
+    />
+  }
 </div>

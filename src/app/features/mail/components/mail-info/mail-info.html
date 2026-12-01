@@ -5,56 +5,67 @@
         <button type="button" class="mail-view__action-btn">Отложить</button>
         <button type="button" class="mail-view__action-btn">В архив</button>
       </div>
-      <time class="mail-view__date" datetime="2026-11-05T09:41">
-        Четверг, 5 ноября · 09:41
+      <time class="mail-view__date" [attr.datetime]="mail().createdAt">
+        {{ mail().createdAt | date: 'dd.MM.yyyy · HH:mm' }}
       </time>
     </div>
 
     <h1 class="mail-view__subject" id="mail-subject">
-      Созвон по редизайну — когда удобно?
+      {{ mail().subject }}
     </h1>
 
     <div class="mail-view__sender">
-      <img src="images/user.png" alt="userLogo" class="mail-view__user"/>
+      <img [src]="mail().sender.avatarUrl ?? 'images/user.png'" [alt]="mail().sender.name" class="mail-view__user"/>
       <div class="mail-view__sender-info">
-        <span class="mail-view__sender-name">Анна Коваль</span>
-        <span class="mail-view__meta">кому: вам · пространство «Работа»</span>
+        <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
+        <span class="mail-view__meta">кому: {{ mail().recipient }} · {{ mail().space?.label ?? 'Без пространства' }}</span>
       </div>
     </div>
   </header>
 
+  <div class="mail-view__space-picker">
+    <label for="mail-space-select">Пространство</label>
+    <select #spaceSelect id="mail-space-select"
+      [value]="mail().space?.id ?? ''"
+      [disabled]="savingSpace()"
+      (change)="spaceChanged.emit(spaceSelect.value || null)">
+      <option value="">Без пространства</option>
+      @for (space of spaces(); track space.id) {
+        <option [value]="spaceId(space.id)">{{ space.name }}</option>
+      }
+    </select>
+    @if (savingSpace()) { <span role="status">Сохранение…</span> }
+    @if (spaceError(); as error) { <p role="alert">{{ error }}</p> }
+  </div>
+
   <article class="mail-view__body">
     <aside class="mail-view__summary" aria-label="Краткая суть письма">
       <p>
-        <strong>Суть:</strong> Анна просит выбрать время для созвона — четверг или пятница.
+        <strong>Суть:</strong> {{ mail().summary }}
       </p>
     </aside>
 
     <div class="mail-view__text">
-      <p>Привет!</p>
-      <p>
-        Предлагаю обсудить новые макеты главной страницы и навигации. Мне подходит
-        четверг после обеда или пятница утром — как удобнее тебе?
-      </p>
-      <p>Если нужно, заранее пришлю файл с вопросами.</p>
-      <p>Анна</p>
+      @for (paragraph of mail().body; track $index) {
+        <p>{{ paragraph }}</p>
+      }
     </div>
   </article>
 
   <footer class="mail-view__footer">
     <div class="mail-view__quick-replies" role="group" aria-label="Варианты быстрого ответа">
-      <button type="button" class="mail-view__chip">Четверг подходит</button>
-      <button type="button" class="mail-view__chip">Лучше в пятницу</button>
-      <button type="button" class="mail-view__chip">Предложить другое время</button>
+      @for (reply of mail().quickReplies; track $index) {
+        <button type="button" class="mail-view__chip">{{ reply }}</button>
+      }
     </div>
 
     <form class="mail-view__reply-form">
-      <label for="reply-input" class="visually-hidden">Напишите ответ Анне</label>
+      <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
       <input
         id="reply-input"
         type="text"
         class="mail-view__input"
-        placeholder="Напишите ответ Анне"
+        [placeholder]="'Ответ для ' + mail().sender.name"
         autocomplete="off"
       />
       <button type="submit" class="mail-view__submit-btn">Отправить</button>

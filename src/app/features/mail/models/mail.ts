@@ -19,7 +19,7 @@ export interface MailSender {
 export interface Mail {
   id: string;
   folder: MailFolder;
-  space: MailSpace;
+  space: MailSpace | null;
   isRead: boolean;
   needsReply: boolean;
   sender: MailSender;
@@ -30,4 +30,10 @@ export interface Mail {
   body: string[];
   quickReplies: string[];
   createdAt: string;
+}
+
+export interface Space {
+  id: string | number;
+  name: string;
+  color: MailColor;
 }

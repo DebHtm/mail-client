@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Mail } from '../models/mail';
+import { Mail, MailColor, MailSpace, Space } from '../models/mail';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MailApi {
   private readonly apiUrl = 'http://localhost:3000/emails';
+  private readonly spaceUrl = 'http://localhost:3000/space';
 
   constructor(private http: HttpClient) {}
 
@@ -18,4 +19,22 @@ export class MailApi {
   fetchMail(id: string): Observable<Mail> {
     return this.http.get<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }
+
+  markAsRead(id: string): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`,
+    { isRead: true },
+  );
+  }
+
+  fetchSpace(): Observable<Space[]> {
+    return this.http.get<Space[]>(this.spaceUrl);
+  }
+
+  assignSpace(id: string, space: MailSpace | null): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { space });
+  }
+
+addSpace(name: string, color: MailColor): Observable<Space> {
+  return this.http.post<Space>(this.spaceUrl, { name, color });
+}
 }
