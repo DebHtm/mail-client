@@ -20,6 +20,10 @@
       @if (store.spacesError(); as error) {
         <p role="alert">{{ error }}</p>
       }
+      <div class="mail-workspace" #workspace
+        [class.mail-workspace--resizing]="resizingReader()"
+        [style.--reader-width]="readerWidth() + '%'">
+      <div class="mail-workspace__list">
       @if (!store.visibleMails().length) {
         <p role="status">
           {{
@@ -35,7 +39,18 @@
         [earlierMails]="store.groupedMails().earlier"
         (mailSelected)="openMail($event)"
       />
+      </div>
       @if (store.selectedMail(); as mail) {
+        <div class="mail-workspace__reader">
+          <div class="mail-workspace__resize" role="separator" tabindex="0"
+            aria-label="Ширина открытого письма" aria-orientation="vertical"
+            [attr.aria-valuenow]="readerWidth()" aria-valuemin="25" aria-valuemax="75"
+            (pointerdown)="startReaderResize($event)"
+            (pointermove)="resizeReader($event, workspace)"
+            (pointerup)="stopReaderResize()"
+            (pointercancel)="stopReaderResize()"
+            (lostpointercapture)="stopReaderResize()"
+            (keydown)="resizeReaderByKey($event)"></div>
         <app-mail-info
           [mail]="mail"
           [spaces]="store.spaces()"
@@ -44,7 +59,9 @@
           (spaceChanged)="store.assignSpace(mail.id, $event)"
           (folderChanged)="store.changeFolder(mail.id, $event)"
         />
+        </div>
       }
+      </div>
     }
   </div>
   @if (spaceFormOpen()) {

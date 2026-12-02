@@ -23,6 +23,37 @@ export class MailLayout implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly spaceFormOpen = signal(false);
   protected readonly sendMassage = signal(false);
+  protected readonly readerWidth = signal(55);
+  protected readonly resizingReader = signal(false);
+
+  protected startReaderResize(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    this.resizingReader.set(true);
+    event.preventDefault();
+  }
+
+  protected resizeReader(event: PointerEvent, workspace: HTMLElement): void {
+    if (!this.resizingReader()) return;
+    const bounds = workspace.getBoundingClientRect();
+    const maxWidth = bounds.width - 280 - 24;
+    if (maxWidth < 360) return;
+    const width = Math.max(360, Math.min(maxWidth, bounds.right - event.clientX));
+    this.readerWidth.set(width / bounds.width * 100);
+  }
+
+  protected stopReaderResize(): void {
+    this.resizingReader.set(false);
+  }
+
+  protected resizeReaderByKey(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    this.readerWidth.update(width => Math.max(25, Math.min(75,
+      width + (event.key === 'ArrowLeft' ? 2 : -2),
+    )));
+  }
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
