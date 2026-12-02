@@ -255,6 +255,29 @@
       "quickReplies": [],
       "createdAt": "2026-12-02T19:07:01.965Z",
       "id": "bQSljdU"
+    },
+    {
+      "recipient": "asfas@gmail.com",
+      "subject": "asdadasdad",
+      "body": [
+        "asdasdasdasd"
+      ],
+      "folder": "drafts",
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "asdasdasdasd",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-02T19:22:55.524Z",
+      "id": "i0w_9CQ"
     }
   ],
   "space": [

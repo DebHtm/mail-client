@@ -107,6 +107,10 @@ export class MailLayout implements OnInit {
     summary: '',
     quickReplies: [],
     createdAt: new Date().toISOString(),
-  });
+  },
+    () => {
+    this.sendMassage.set(false);
+  },
+);
 }
 }
