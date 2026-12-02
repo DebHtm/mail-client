@@ -7,7 +7,9 @@
   </div>
   <div class="input-wrapper">
     <span class="icon">🔍</span>
-    <input type="text" placeholder="Найти письмо или выполнить действие" class="input"/>
+    <input #searchInput type="search" placeholder="Поиск писем в текущей папке"
+      aria-label="Поиск писем в текущей папке" class="input"
+      [value]="searchQuery()" (input)="searchChanged.emit(searchInput.value)" />
     <span class="icon">🛠️</span>
   </div>
   <a href="/" class="user">

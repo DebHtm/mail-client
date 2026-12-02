@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-mail-header',
@@ -6,4 +6,7 @@ import { Component } from '@angular/core';
   templateUrl: './mail-header.html',
   styleUrl: './mail-header.scss',
 })
-export class MailHeader {}
+export class MailHeader {
+  readonly searchQuery = input('');
+  readonly searchChanged = output<string>();
+}

@@ -1,5 +1,11 @@
-<div>
+<section class="space-modal" role="dialog" aria-modal="true" aria-labelledby="space-title">
+<header class="space-modal__header">
+  <h2 id="space-title">Новое пространство</h2>
+  <p>Группируйте письма по проектам, учёбе или личным делам</p>
+  <button type="button" class="space-modal__close" aria-label="Закрыть" (click)="cancelled.emit()">×</button>
+</header>
 <form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="space-modal__body">
   <label for="space-name">Название пространства</label>
 
   <input
@@ -13,23 +19,29 @@
     <legend>Цвет пространства</legend>
 
     @for (color of colors; track color.value) {
-      <label>
+      <label class="space-modal__option">
         <input
           type="radio"
           formControlName="color"
           [value]="color.value"
         />
-        {{ color.label }}
+        <span class="space-modal__color">
+          <span class="space-modal__dot space-modal__dot--{{ color.value }}" aria-hidden="true"></span>
+          {{ color.label }}
+        </span>
       </label>
     }
   </fieldset>
+  </div>
 
-  <button type="submit" [disabled]="!form.controls.name.value.trim()">
+  <footer class="space-modal__footer">
+  <button class="space-modal__submit" type="submit" [disabled]="!form.controls.name.value.trim()">
     Создать пространство
   </button>
 
-  <button type="button" (click)="cancelled.emit()">
+  <button class="space-modal__cancel" type="button" (click)="cancelled.emit()">
     Отмена
   </button>
+  </footer>
 </form>
-</div>
+</section>

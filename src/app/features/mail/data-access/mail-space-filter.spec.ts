@@ -56,4 +56,17 @@ describe('Mail space filtering and assignment', () => {
     expect(store.assignmentError()).toBeTruthy();
     expect(store.assigningSpace()).toBe(false);
   });
+
+  it('searches case-insensitively and combines search with folder and space filters', () => {
+    store.setSearchQuery('  SENDER@EXAMPLE.COM   a  ');
+    store.selectSpace('work');
+    expect(store.visibleMails().map(mail => mail.id)).toEqual(['a']);
+    store.selectFolder('archive');
+    expect(store.visibleMails().map(mail => mail.id)).toEqual(['b']);
+    store.setSearchQuery('no matching text');
+    expect(store.visibleMails()).toEqual([]);
+    store.setSearchQuery('   ');
+    expect(store.visibleMails().map(mail => mail.id)).toEqual(['b']);
+    expect(store.mails().length).toBe(3);
+  });
 });

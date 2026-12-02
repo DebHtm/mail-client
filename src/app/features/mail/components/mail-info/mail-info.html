@@ -2,8 +2,24 @@
   <header class="mail-view__header">
     <div class="mail-view__toolbar">
       <div class="mail-view__actions" role="group" aria-label="Действия с письмом">
-        <button type="button" class="mail-view__action-btn">Отложить</button>
-        <button type="button" class="mail-view__action-btn">В архив</button>
+        @if (!(mail().folder === 'snoozed')) {
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            (click)="folderChanged.emit('snoozed')"
+          >
+            Отложить
+          </button>
+        }
+        @if (!(mail().folder === 'archive')) {
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            (click)="folderChanged.emit('archive')"
+          >
+            В архив
+          </button>
+        }
       </div>
       <time class="mail-view__date" [attr.datetime]="mail().createdAt">
         {{ mail().createdAt | date: 'dd.MM.yyyy · HH:mm' }}
@@ -15,34 +31,45 @@
     </h1>
 
     <div class="mail-view__sender">
-      <img [src]="mail().sender.avatarUrl ?? 'images/user.png'" [alt]="mail().sender.name" class="mail-view__user"/>
+      <img
+        [src]="mail().sender.avatarUrl ?? 'images/user.png'"
+        [alt]="mail().sender.name"
+        class="mail-view__user"
+      />
       <div class="mail-view__sender-info">
         <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
-        <span class="mail-view__meta">кому: {{ mail().recipient }} · {{ mail().space?.label ?? 'Без пространства' }}</span>
+        <span class="mail-view__meta"
+          >кому: {{ mail().recipient }} · {{ mail().space?.label ?? 'Без пространства' }}</span
+        >
       </div>
     </div>
   </header>
 
   <div class="mail-view__space-picker">
     <label for="mail-space-select">Пространство</label>
-    <select #spaceSelect id="mail-space-select"
+    <select
+      #spaceSelect
+      id="mail-space-select"
       [value]="mail().space?.id ?? ''"
       [disabled]="savingSpace()"
-      (change)="spaceChanged.emit(spaceSelect.value || null)">
+      (change)="spaceChanged.emit(spaceSelect.value || null)"
+    >
       <option value="">Без пространства</option>
       @for (space of spaces(); track space.id) {
         <option [value]="spaceId(space.id)">{{ space.name }}</option>
       }
     </select>
-    @if (savingSpace()) { <span role="status">Сохранение…</span> }
-    @if (spaceError(); as error) { <p role="alert">{{ error }}</p> }
+    @if (savingSpace()) {
+      <span role="status">Сохранение…</span>
+    }
+    @if (spaceError(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
   </div>
 
   <article class="mail-view__body">
     <aside class="mail-view__summary" aria-label="Краткая суть письма">
-      <p>
-        <strong>Суть:</strong> {{ mail().summary }}
-      </p>
+      <p><strong>Суть:</strong> {{ mail().summary }}</p>
     </aside>
 
     <div class="mail-view__text">

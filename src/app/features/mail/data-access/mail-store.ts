@@ -27,16 +27,16 @@ export class MailStore {
 
   assignSpace(mailId: string, spaceId: string | null): void {
     if (this.assigningSpace()) return;
-    const space = this.spaceState().find(item => String(item.id) === spaceId);
+    const space = this.spaceState().find((item) => String(item.id) === spaceId);
     if (spaceId !== null && !space) return;
     this.assigningSpace.set(true);
     this.assignmentError.set(null);
     const value = space ? { id: String(space.id), label: space.name, color: space.color } : null;
     this.api.assignSpace(mailId, value).subscribe({
-      next: updatedMail => {
-        this.mailsState.update(mails => mails.map(mail =>
-          mail.id === mailId ? { ...mail, space: updatedMail.space } : mail,
-        ));
+      next: (updatedMail) => {
+        this.mailsState.update((mails) =>
+          mails.map((mail) => (mail.id === mailId ? { ...mail, space: updatedMail.space } : mail)),
+        );
         this.assigningSpace.set(false);
       },
       error: () => {
@@ -46,19 +46,66 @@ export class MailStore {
     });
   }
 
+  changeFolder(mailId: string, folder: MailFolder): void {
+    this.api.changeFolder(mailId, folder).subscribe({
+      next: (updatedMail) => {
+        this.mailsState.update((mails) =>
+          mails.map((mail) =>
+            mail.id === mailId ? { ...mail, folder: updatedMail.folder } : mail,
+          ),
+        );
+      },
+      error: (error) => {
+        console.error('Не удалось изменить папку письма', error);
+      },
+    });
+  }
+
   private readonly folderState = signal<MailFolder>('inbox');
+  private readonly searchState = signal('');
+  readonly searchQuery = this.searchState.asReadonly();
+  private readonly searchTerms = computed(() =>
+    this.searchState().trim().toLocaleLowerCase().split(/\s+/).filter(Boolean),
+  );
+
+  setSearchQuery(query: string): void {
+    this.searchState.set(query);
+  }
   readonly folder = this.folderState.asReadonly();
   readonly folderCounts = computed(() => {
     const counts: Record<MailFolder, number> = {
-      inbox: 0, snoozed: 0, sent: 0, drafts: 0, archive: 0,
+      inbox: 0,
+      snoozed: 0,
+      sent: 0,
+      drafts: 0,
+      archive: 0,
     };
     for (const mail of this.mailsState()) counts[mail.folder]++;
     return counts;
   });
   readonly visibleMails = computed(() =>
     this.mailsState()
-      .filter(mail => mail.folder === this.folderState())
-      .filter(mail => this.selectedSpaceState() === null || mail.space?.id === this.selectedSpaceState())
+      .filter((mail) => mail.folder === this.folderState())
+      .filter(
+        (mail) =>
+          this.selectedSpaceState() === null || mail.space?.id === this.selectedSpaceState(),
+      )
+      .filter((mail) => {
+        const terms = this.searchTerms();
+        if (!terms.length) return true;
+        const text = [
+          mail.sender.name,
+          mail.sender.email,
+          mail.recipient,
+          mail.subject,
+          mail.preview,
+          mail.summary,
+          ...mail.body,
+        ]
+          .join(' ')
+          .toLocaleLowerCase();
+        return terms.every((term) => text.includes(term));
+      })
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
   );
 
@@ -110,16 +157,16 @@ export class MailStore {
   loadSpace(): void {
     this.spacesErrorState.set(null);
     this.api
-    .fetchSpace()
-    .pipe(this.destroyer)
-    .subscribe({
-      next: (spaces) => {
-        this.spaceState.set(spaces);
-      },
-      error: () => {
-        this.spacesErrorState.set('Не удалось загрузить пространства');
-      }
-    })
+      .fetchSpace()
+      .pipe(this.destroyer)
+      .subscribe({
+        next: (spaces) => {
+          this.spaceState.set(spaces);
+        },
+        error: () => {
+          this.spacesErrorState.set('Не удалось загрузить пространства');
+        },
+      });
   }
 
   selectMail(id: string | null): void {
@@ -127,19 +174,17 @@ export class MailStore {
 
     if (id === null) return;
 
-    const mail = this.mailsState().find(mail => mail.id === id);
+    const mail = this.mailsState().find((mail) => mail.id === id);
 
     if (!mail || mail.isRead) return;
 
     this.api.markAsRead(id).subscribe({
-      next: updatedMail => {
-        this.mailsState.update(mails =>
-          mails.map(mail => mail.id === updatedMail.id ? updatedMail : mail,
-
-          ),
+      next: (updatedMail) => {
+        this.mailsState.update((mails) =>
+          mails.map((mail) => (mail.id === updatedMail.id ? updatedMail : mail)),
         );
       },
-      error: error => {
+      error: (error) => {
         console.log('Не удалось отметить письмо прочитанным', error);
       },
     });
@@ -175,13 +220,13 @@ export class MailStore {
   });
 
   addSpace(name: string, color: MailColor): void {
-  this.api.addSpace(name, color).subscribe({
-    next: createdSpace => {
-      this.spaceState.update(spaces => [...spaces, createdSpace]);
-    },
-    error: error => {
-      console.error('Не удалось создать пространство', error);
-    },
-  });
-}
+    this.api.addSpace(name, color).subscribe({
+      next: (createdSpace) => {
+        this.spaceState.update((spaces) => [...spaces, createdSpace]);
+      },
+      error: (error) => {
+        console.error('Не удалось создать пространство', error);
+      },
+    });
+  }
 }

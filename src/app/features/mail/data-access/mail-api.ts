@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Mail, MailColor, MailSpace, Space } from '../models/mail';
+import { Mail, MailColor, MailFolder, MailSpace, Space } from '../models/mail';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +34,13 @@ export class MailApi {
     return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { space });
   }
 
-addSpace(name: string, color: MailColor): Observable<Space> {
-  return this.http.post<Space>(this.spaceUrl, { name, color });
-}
+  addSpace(name: string, color: MailColor): Observable<Space> {
+    return this.http.post<Space>(this.spaceUrl, { name, color });
+  }
+
+  changeFolder(id: string, fold: MailFolder): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`,
+    { folder: fold},
+  );
+  }
 }

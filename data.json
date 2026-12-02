@@ -2,13 +2,13 @@
   "emails": [
     {
       "id": "mail-101",
-      "folder": "inbox",
+      "folder": "archive",
       "space": {
-        "id": "work",
+        "id": "2452",
         "label": "Работа",
         "color": "purple"
       },
-      "isRead": false,
+      "isRead": true,
       "needsReply": true,
       "sender": {
         "name": "Анна Коваль",
@@ -190,7 +190,7 @@
         "label": "Работа",
         "color": "purple"
       },
-      "isRead": false,
+      "isRead": true,
       "needsReply": false,
       "sender": {
         "name": "Вы (Черновик)",
