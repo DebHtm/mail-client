@@ -6,10 +6,11 @@ import {
   Validators,
 } from '@angular/forms';
 import type { MailColor } from '../../models/mail';
+import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
 
 @Component({
   selector: 'app-mail-space',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ModalKeyboard],
   templateUrl: './mail-space.html',
   styleUrl: './mail-space.scss',
 })

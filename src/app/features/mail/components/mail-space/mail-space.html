@@ -1,4 +1,5 @@
-<section class="space-modal" role="dialog" aria-modal="true" aria-labelledby="space-title">
+<section class="space-modal" role="dialog" aria-modal="true" aria-labelledby="space-title"
+  appModalKeyboard (modalConfirm)="submit()" (modalDismiss)="cancelled.emit()">
 <header class="space-modal__header">
   <h2 id="space-title">Новое пространство</h2>
   <p>Группируйте письма по проектам, учёбе или личным делам</p>

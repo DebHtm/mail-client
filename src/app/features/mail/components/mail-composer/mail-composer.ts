@@ -2,10 +2,11 @@ import { Component, input, output } from '@angular/core';
 import { Clock, FileText, Link, LucideAngularModule, Paperclip } from 'lucide-angular';
 import { MailFolder, Space } from '../../models/mail';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
 
 @Component({
   selector: 'app-mail-composer',
-  imports: [LucideAngularModule, ReactiveFormsModule],
+  imports: [LucideAngularModule, ReactiveFormsModule, ModalKeyboard],
   templateUrl: './mail-composer.html',
   styleUrl: './mail-composer.scss',
 })

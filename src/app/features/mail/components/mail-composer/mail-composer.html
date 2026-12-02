@@ -1,4 +1,5 @@
-<section class="composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+<section class="composer" role="dialog" aria-modal="true" aria-labelledby="composer-title"
+  appModalKeyboard (modalConfirm)="submit('sent')" (modalDismiss)="closed.emit()">
   <header class="composer__header">
     <h2 id="composer-title">Новое письмо</h2>
     <p>Черновик письма</p>
