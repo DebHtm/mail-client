@@ -209,6 +209,52 @@
       ],
       "quickReplies": [],
       "createdAt": "2026-11-16T12:00:00+01:00"
+    },
+    {
+      "recipient": "asdasd@gmail.com",
+      "subject": "фывфывфыв",
+      "body": [
+        "фывфывфывфыв"
+      ],
+      "folder": "sent",
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-02T19:06:58.504Z",
+      "id": "B-y_9OT"
+    },
+    {
+      "recipient": "asdasd@gmail.com",
+      "subject": "фывфывфыв",
+      "body": [
+        "фывфывфывфыв"
+      ],
+      "folder": "drafts",
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-02T19:07:01.965Z",
+      "id": "bQSljdU"
     }
   ],
   "space": [

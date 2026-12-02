@@ -229,4 +229,15 @@ export class MailStore {
       },
     });
   }
+
+  addMail(mail: Omit<Mail, 'id'>): void {
+  this.api.addMail(mail).subscribe({
+    next: createdMail => {
+      this.mailsState.update(mails => [...mails, createdMail]);
+    },
+    error: error => {
+      console.error('Не удалось сохранить письмо', error);
+    },
+  });
+}
 }

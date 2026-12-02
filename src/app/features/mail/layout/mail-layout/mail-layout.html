@@ -15,12 +15,19 @@
         [selectedSpace]="store.selectedSpace()"
         [folderCounts]="store.folderCounts()"
         (spaceFormRequested)="spaceFormOpen.update((open) => !open)"
+        (closed)="sendMassage.update((open) => !open)"
       />
       @if (store.spacesError(); as error) {
         <p role="alert">{{ error }}</p>
       }
       @if (!store.visibleMails().length) {
-        <p role="status">{{ store.searchQuery().trim() ? 'По вашему запросу ничего не найдено' : 'Нет писем с выбранными фильтрами' }}</p>
+        <p role="status">
+          {{
+            store.searchQuery().trim()
+              ? 'По вашему запросу ничего не найдено'
+              : 'Нет писем с выбранными фильтрами'
+          }}
+        </p>
       }
       <app-mail-list
         [unreadMails]="store.groupedMails().unread"
@@ -44,6 +51,13 @@
     <app-mail-space
       (spaceCreated)="store.addSpace($event.name, $event.color)"
       (cancelled)="spaceFormOpen.update((open) => !open)"
+    />
+  }
+  @if (sendMassage()) {
+    <app-mail-composer
+      (closed)="sendMassage.update((open) => !open)"
+      [workSpace]="store.spaces()"
+      (leterCreated)="createMail($event)"
     />
   }
 </div>

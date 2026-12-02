@@ -1,0 +1,279 @@
+@use '../../../../../styles/tokens' as t;
+@use '../../../../../styles/controls' as controls;
+
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: t.$z-modal;
+  display: grid;
+  place-items: center;
+  padding: t.$spacing-8;
+  overflow-y: auto;
+  background: rgba(t.$text-primary, 0.35);
+}
+
+.composer {
+  &__error { color: t.$danger; font-size: t.$font-size-sm; }
+  width: 100%;
+  max-width: 1080px;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  border: 1px solid t.$border-strong;
+  border-radius: t.$radius-2xl;
+  background: t.$surface;
+  color: t.$text-primary;
+  box-shadow: t.$shadow-lg;
+
+  &__header {
+    position: relative;
+    padding: t.$spacing-7 t.$spacing-8;
+    padding-right: t.$spacing-16;
+    border-bottom: 1px solid t.$border-strong;
+    h2 {
+      margin: 0 0 t.$spacing-2;
+      font-size: t.$font-size-3xl;
+      font-weight: t.$font-weight-semibold;
+    }
+    p {
+      margin: 0;
+      color: t.$text-secondary;
+      font-size: t.$font-size-lg;
+    }
+  }
+  &__close {
+    position: absolute;
+    top: t.$spacing-6;
+    right: t.$spacing-6;
+    width: controls.$button-height-md;
+    height: controls.$button-height-md;
+    border: 0;
+    border-radius: t.$radius-sm;
+    background: transparent;
+    color: t.$text-secondary;
+    font-size: t.$font-size-4xl;
+    cursor: pointer;
+    &:hover {
+      background: t.$primary-soft;
+    }
+  }
+  &__body {
+    padding: 0 t.$spacing-8 t.$spacing-6;
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: t.$spacing-4;
+    min-height: 72px;
+    padding-block: t.$spacing-4;
+    border-bottom: 1px solid t.$border-strong;
+  }
+  &__label {
+    flex: 0 0 140px;
+    color: t.$text-secondary;
+    font-size: t.$font-size-lg;
+  }
+  &__recipients {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+    gap: t.$spacing-2;
+  }
+  &__recipient {
+    padding: t.$spacing-1 t.$spacing-4;
+    border-radius: t.$radius-full;
+    background: t.$primary-light;
+    color: t.$primary-active;
+    font-weight: t.$font-weight-medium;
+    overflow-wrap: anywhere;
+  }
+  &__input {
+    flex: 1;
+    min-width: 0;
+    min-height: controls.$button-height-sm;
+    padding: t.$spacing-1;
+    border: 0;
+    border-radius: t.$radius-xs;
+    background: transparent;
+    color: t.$text-primary;
+    font: inherit;
+    font-size: t.$font-size-lg;
+    &::placeholder {
+      color: t.$text-muted;
+    }
+    &--subject {
+      font-weight: t.$font-weight-semibold;
+    }
+  }
+  &__workspace {
+    display: inline-flex;
+    align-items: center;
+    gap: t.$spacing-2;
+    padding: t.$spacing-1 t.$spacing-3;
+    border-radius: t.$radius-full;
+    background: t.$primary-soft;
+    color: t.$text-secondary;
+    white-space: nowrap;
+    > span {
+      width: t.$spacing-2;
+      height: t.$spacing-2;
+      border-radius: t.$radius-full;
+      background: t.$workspace-work;
+    }
+  }
+  &__message {
+    display: block;
+    width: 100%;
+    min-height: 240px;
+    margin-block: t.$spacing-6;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.$text-primary;
+    font: inherit;
+    font-size: t.$font-size-xl;
+    line-height: t.$line-height-relaxed;
+    resize: vertical;
+  }
+  &__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: t.$spacing-2;
+  }
+  &__attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: t.$spacing-3;
+    max-width: 100%;
+    padding: t.$spacing-2 t.$spacing-4;
+    border: 1px solid t.$border-strong;
+    border-radius: t.$radius-md;
+    background: t.$primary-soft;
+    lucide-icon {
+      display: flex;
+      color: t.$primary;
+      flex-shrink: 0;
+    }
+  }
+  &__filename {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  &__filesize {
+    color: t.$text-secondary;
+    font-family: t.$font-monospace;
+    white-space: nowrap;
+  }
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: t.$spacing-4;
+    padding: t.$spacing-5 t.$spacing-8;
+    border-top: 1px solid t.$border-strong;
+    background: t.$primary-soft;
+  }
+  &__tools,
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: t.$spacing-3;
+  }
+  &__tool {
+    display: grid;
+    place-items: center;
+    width: controls.$button-height-lg;
+    height: controls.$button-height-lg;
+    padding: t.$spacing-1;
+    border: 0;
+    border-radius: t.$radius-sm;
+    background: transparent;
+    color: t.$text-secondary;
+    cursor: pointer;
+    lucide-icon {
+      display: flex;
+    }
+    &:hover {
+      background: t.$primary-light;
+      color: t.$primary;
+    }
+  }
+  &__cancel,
+  &__send {
+    min-height: controls.$button-height-lg;
+    padding: t.$spacing-3 t.$spacing-6;
+    border: 0;
+    border-radius: t.$radius-lg;
+    font: inherit;
+    font-size: t.$font-size-lg;
+    cursor: pointer;
+    transition: background-color t.$transition-fast;
+  }
+  &__cancel {
+    background: transparent;
+    color: t.$text-secondary;
+    &:hover {
+      background: t.$primary-light;
+    }
+  }
+  &__send {
+    background: t.$primary;
+    color: t.$text-inverse;
+    font-weight: t.$font-weight-semibold;
+    &:hover {
+      background: t.$primary-hover;
+    }
+  }
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid t.$primary;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  :host {
+    padding: t.$spacing-3;
+  }
+  .composer {
+    max-height: calc(100dvh - 24px);
+    &__header {
+      padding: t.$spacing-5;
+      padding-right: t.$spacing-16;
+    }
+    &__body {
+      padding: 0 t.$spacing-4 t.$spacing-4;
+    }
+    &__row {
+      flex-wrap: wrap;
+      gap: t.$spacing-2;
+    }
+    &__label {
+      flex-basis: 100%;
+    }
+    &__workspace {
+      margin-left: auto;
+    }
+    &__message {
+      min-height: 200px;
+      font-size: t.$font-size-lg;
+    }
+    &__footer {
+      padding: t.$spacing-4;
+    }
+    &__actions {
+      margin-left: auto;
+    }
+  }
+}

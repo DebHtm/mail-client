@@ -16,6 +16,10 @@ export class MailApi {
     return this.http.get<Mail[]>(this.apiUrl);
   }
 
+  addMail(mail: Omit<Mail, 'id'>): Observable<Mail> {
+    return this.http.post<Mail>(this.apiUrl, mail);
+  }
+
   fetchMail(id: string): Observable<Mail> {
     return this.http.get<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }

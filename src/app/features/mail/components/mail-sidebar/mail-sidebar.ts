@@ -10,6 +10,7 @@ import { MailColor, MailFolder, Space } from '../../models/mail';
 })
 export class MailSidebar {
     readonly selectedSpace = input<string | null>(null);
+    readonly closed = output<void>();
     spaceId(id: string | number): string { return String(id); }
     readonly selectedFolder = input.required<MailFolder>();
     readonly folderCounts = input.required<Record<MailFolder, number>>();

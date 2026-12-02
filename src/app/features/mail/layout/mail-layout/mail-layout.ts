@@ -8,10 +8,11 @@ import { MailSpace } from '../../components/mail-space/mail-space';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MailColor, MailFolder } from '../../models/mail';
+import { MailComposer } from '../../components/mail-composer/mail-composer';
 
 @Component({
   selector: 'app-mail-layout',
-  imports: [MailHeader, MailSidebar, MailList, MailInfo, MailSpace],
+  imports: [MailHeader, MailSidebar, MailList, MailInfo, MailSpace, MailComposer],
   templateUrl: './mail-layout.html',
   styleUrl: './mail-layout.scss',
 })
@@ -21,6 +22,7 @@ export class MailLayout implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly spaceFormOpen = signal(false);
+  protected readonly sendMassage = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -41,4 +43,39 @@ export class MailLayout implements OnInit {
   protected openMail(id: string): void {
     void this.router.navigate(['/mail', id], { queryParamsHandling: 'preserve' });
   }
+
+  protected createMail(values: {
+  recipient: string;
+  subject: string;
+  body: string;
+  spaceId: string;
+  folder: MailFolder;
+}): void {
+  const space = this.store.spaces().find(
+    space => String(space.id) === values.spaceId,
+  );
+
+  this.store.addMail({
+    recipient: values.recipient,
+    subject: values.subject,
+    body: values.body.split('\n\n'),
+    folder: values.folder,
+    space: space
+      ? { id: String(space.id), label: space.name, color: space.color }
+      : null,
+    sender: {
+      name: 'Вы',
+      email: 'me@my-mail.dev',
+      initials: 'ВЫ',
+      avatarUrl: null,
+      avatarTheme: 'purple',
+    },
+    isRead: true,
+    needsReply: false,
+    preview: values.body.slice(0, 120),
+    summary: '',
+    quickReplies: [],
+    createdAt: new Date().toISOString(),
+  });
+}
 }

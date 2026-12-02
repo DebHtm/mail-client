@@ -1,0 +1,102 @@
+<section class="composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+  <header class="composer__header">
+    <h2 id="composer-title">Новое письмо</h2>
+    <p>Черновик письма</p>
+    <button class="composer__close" type="button" aria-label="Закрыть" (click)="closed.emit()">
+      ×
+    </button>
+  </header>
+  <form id="composer-form" [formGroup]="form" (ngSubmit)="submit('sent')">
+    <div class="composer__body">
+      <div class="composer__row">
+        <label class="composer__label" for="composer-recipient">Кому</label>
+        <div class="composer__recipients">
+          <input
+            id="composer-recipient"
+            class="composer__input"
+            type="email"
+            placeholder="Добавить получателя…"
+            formControlName="recipient"
+          />
+          @if (form.controls.recipient.touched && form.controls.recipient.invalid) {
+            <span class="composer__error" role="alert">Введите корректный email получателя</span>
+          }
+        </div>
+        <label for="composer-space">Пространство</label>
+
+        <select id="composer-space" formControlName="spaceId">
+          <option value="">Без пространства</option>
+
+          @for (space of workSpace(); track space.id) {
+            <option [value]="space.id">{{ space.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="composer__row">
+        <label class="composer__label" for="composer-subject">Тема</label>
+        <input
+          id="composer-subject"
+          class="composer__input composer__input--subject"
+          type="text"
+          placeholder="Тема письма"
+          formControlName="subject"
+        />
+        @if (form.controls.subject.touched && form.controls.subject.invalid) {
+          <span class="composer__error" role="alert">Укажите тему письма</span>
+        }
+      </div>
+      <label class="composer__sr-only" for="composer-message">Текст письма</label>
+      <textarea
+        id="composer-message"
+        class="composer__message"
+        placeholder="Напишите сообщение…"
+        formControlName="body"
+      ></textarea>
+      @if (form.controls.body.touched && form.controls.body.invalid) {
+        <p class="composer__error" role="alert">Напишите текст письма</p>
+      }
+      <div class="composer__attachments" aria-label="Вложения">
+        <span class="composer__attachment">
+          <lucide-icon [img]="icons.file" [size]="20" aria-hidden="true" />
+          <span class="composer__filename">Макет_главной_v3.fig</span>
+          <span class="composer__filesize">2.4 МБ</span>
+        </span>
+      </div>
+    </div>
+  </form>
+  <footer class="composer__footer">
+    <div class="composer__tools" role="group" aria-label="Инструменты письма">
+      <button
+        class="composer__tool"
+        type="button"
+        aria-label="Прикрепить файл"
+        title="Прикрепить файл"
+      >
+        <lucide-icon name="paperclip" [img]="icons.paperclip" [size]="20" aria-hidden="true" />
+      </button>
+      <button
+        class="composer__tool"
+        type="button"
+        aria-label="Добавить ссылку"
+        title="Добавить ссылку"
+      >
+        <lucide-icon name="link-horizontal" [img]="icons.link" [size]="20" aria-hidden="true" />
+      </button>
+      <button
+        class="composer__tool"
+        type="button"
+        aria-label="Запланировать отправку"
+        title="Запланировать отправку"
+      >
+        <lucide-icon name="clock" [img]="icons.clock" [size]="20" aria-hidden="true" />
+      </button>
+    </div>
+    <div class="composer__actions">
+      <button class="composer__cancel" type="button" (click)="submit('drafts')">
+        Черновик
+      </button>
+      <button class="composer__cancel" type="button" (click)="closed.emit()">Отмена</button>
+      <button class="composer__send" type="submit" form="composer-form">Отправить</button>
+    </div>
+  </footer>
+</section>
