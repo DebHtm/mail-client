@@ -12,7 +12,12 @@
 
       <div class="mail-card__content">
         <div class="mail-card__header">
-          <span class="mail-card__sender">{{ mail().sender.name }}</span>
+          @if (mail().folder === 'drafts') {
+            <span class="mail-card__sender">{{ mail().sender.name }} (Черновик)</span>
+          } @else {
+
+            <span class="mail-card__sender">{{ mail().sender.name }}</span>
+          }
           <time class="mail-card__date" [attr.datetime]="mail().createdAt">{{
             mail().createdAt | date: 'dd.MM.yyyy'
           }}</time>

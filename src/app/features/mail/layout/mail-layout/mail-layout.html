@@ -51,13 +51,15 @@
             (pointercancel)="stopReaderResize()"
             (lostpointercapture)="stopReaderResize()"
             (keydown)="resizeReaderByKey($event)"></div>
-        <app-mail-info
+        <app-mail-info #replyInfo
           [mail]="mail"
           [spaces]="store.spaces()"
           [savingSpace]="store.assigningSpace()"
           [spaceError]="store.assignmentError()"
           (spaceChanged)="store.assignSpace(mail.id, $event)"
           (folderChanged)="store.changeFolder(mail.id, $event)"
+          (leterCreated)="createReply($event, replyInfo)"
+          (mailReplyTo)="openMail($event)"
         />
         </div>
       }

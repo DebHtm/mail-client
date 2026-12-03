@@ -27,7 +27,13 @@
     </div>
 
     <h1 class="mail-view__subject" id="mail-subject">
-      {{ mail().subject }}
+      @if (mail().inReplyToId; as replyId) {
+        <button type="button" (click)="mailReplyTo.emit(replyId)">
+          {{ mail().subject }}
+        </button>
+      } @else {
+        {{ mail().subject }}
+      }
     </h1>
 
     <div class="mail-view__sender">
@@ -86,7 +92,12 @@
       }
     </div>
 
-    <form class="mail-view__reply-form">
+    <form
+      class="mail-view__reply-form"
+      id="reply-form"
+      [formGroup]="form"
+      (ngSubmit)="submit('sent')"
+    >
       <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
       <input
         id="reply-input"
@@ -94,7 +105,11 @@
         class="mail-view__input"
         [placeholder]="'Ответ для ' + mail().sender.name"
         autocomplete="off"
+        formControlName="body"
       />
+      @if (form.controls.body.touched && form.controls.body.invalid) {
+        <p class="composer__error" role="alert">Напишите текст письма</p>
+      }
       <button type="submit" class="mail-view__submit-btn">Отправить</button>
     </form>
   </footer>

@@ -193,7 +193,7 @@
       "isRead": true,
       "needsReply": false,
       "sender": {
-        "name": "Вы (Черновик)",
+        "name": "Вы",
         "email": "me@my-mail.dev",
         "initials": "ВЫ",
         "avatarUrl": null,
@@ -278,6 +278,364 @@
       "quickReplies": [],
       "createdAt": "2026-12-02T19:22:55.524Z",
       "id": "i0w_9CQ"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:10.858Z",
+      "id": "Vj8Lbut"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:13.567Z",
+      "id": "Ze8rXib"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:13.687Z",
+      "id": "UAEwS6a"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:13.812Z",
+      "id": "wqDSeQ9"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:14.390Z",
+      "id": "UyZgG_5"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:14.591Z",
+      "id": "z6hP64X"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:14.789Z",
+      "id": "7o9hRpa"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:14.963Z",
+      "id": "IJPUbrW"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:15.132Z",
+      "id": "jtBqR4J"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:15.305Z",
+      "id": "TtjYjcC"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:15.480Z",
+      "id": "Em9IStI"
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "фывфывфыв"
+      ],
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:30:15.661Z",
+      "id": "M9MOBvB"
+    },
+    {
+      "recipient": "m.savchuk@devteam.io",
+      "subject": "Ответ на: Ревью pull request",
+      "body": [
+        "фывфывфывфыв"
+      ],
+      "folder": "sent",
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "фывфывфывфыв",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T13:34:44.324Z",
+      "id": "ZhAqVDO"
+    },
+    {
+      "recipient": "deniscamoy@gmail.com",
+      "subject": "12323454io",
+      "body": [
+        "awesdfjcghjkh"
+      ],
+      "folder": "sent",
+      "space": null,
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "awesdfjcghjkh",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T14:23:30.656Z",
+      "id": "rD4Fc0l"
+    },
+    {
+      "recipient": "me@my-mail.dev",
+      "subject": "Ответ на: Ответ на: Ревью pull request",
+      "body": [
+        "wafegsrdtjkfylgu;h"
+      ],
+      "folder": "sent",
+      "space": null,
+      "inReplyToId": "ZhAqVDO",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "wafegsrdtjkfylgu;h",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T14:23:48.079Z",
+      "id": "6ayg43x"
+    },
+    {
+      "recipient": "d.orlov@gmail.com",
+      "subject": "Ответ на: Билеты на выходные и бронь",
+      "body": [
+        "asdadasdasd"
+      ],
+      "folder": "sent",
+      "space": null,
+      "inReplyToId": "mail-104",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "asdadasdasd",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T14:28:44.141Z",
+      "id": "WGHmxCM"
     }
   ],
   "space": [

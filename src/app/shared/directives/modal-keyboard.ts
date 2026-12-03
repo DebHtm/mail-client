@@ -14,8 +14,9 @@ export class ModalKeyboard {
   constructor() {
     afterNextRender(() => {
       const dialog = this.element.nativeElement;
-      const field = dialog.querySelector<HTMLElement>('input:not([type="radio"]), textarea')
-        ?? dialog.querySelector<HTMLElement>('button');
+      const field =
+        dialog.querySelector<HTMLElement>('input:not([type="radio"]), textarea') ??
+        dialog.querySelector<HTMLElement>('button');
       field?.focus();
     });
   }
@@ -31,9 +32,9 @@ export class ModalKeyboard {
     }
     if (event.key !== 'Enter') return;
     const target = event.target as HTMLElement | null;
-    // Let buttons and selects keep their native keyboard behavior.
     if (target?.closest('button, select')) return;
-    if (target?.closest('textarea, [contenteditable="true"]') && !event.ctrlKey && !event.metaKey) return;
+    if (target?.closest('textarea, [contenteditable="true"]') && !event.ctrlKey && !event.metaKey)
+      return;
     event.preventDefault();
     this.modalConfirm.emit();
   }

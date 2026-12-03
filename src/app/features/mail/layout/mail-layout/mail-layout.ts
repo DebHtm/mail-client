@@ -7,7 +7,7 @@ import { MailStore } from '../../data-access/mail-store';
 import { MailSpace } from '../../components/mail-space/mail-space';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MailColor, MailFolder } from '../../models/mail';
+import { MailColor, MailFolder, MailSpace as MailSpaceData } from '../../models/mail';
 import { MailComposer } from '../../components/mail-composer/mail-composer';
 
 @Component({
@@ -73,6 +73,38 @@ export class MailLayout implements OnInit {
 
   protected openMail(id: string): void {
     void this.router.navigate(['/mail', id], { queryParamsHandling: 'preserve' });
+  }
+
+  protected createReply(values: {
+    recipient: string;
+    subject: string;
+    body: string;
+    space: MailSpaceData | null;
+  }, info: MailInfo): void {
+    const originalId = info.mail().id;
+    const originalBody = info.form.controls.body.value;
+    this.store.addMail({
+      recipient: values.recipient,
+      subject: values.subject,
+      body: values.body.split('\n\n'),
+      folder: 'sent',
+      space: values.space,
+      inReplyToId: originalId,
+      sender: {
+        name: 'Вы', email: 'me@my-mail.dev', initials: 'ВЫ',
+        avatarUrl: null, avatarTheme: 'purple',
+      },
+      isRead: true,
+      needsReply: false,
+      preview: values.body.slice(0, 120),
+      summary: '',
+      quickReplies: [],
+      createdAt: new Date().toISOString(),
+    }, () => {
+      if (info.mail().id === originalId && info.form.controls.body.value === originalBody) {
+        info.form.reset();
+      }
+    });
   }
 
   protected createMail(values: {

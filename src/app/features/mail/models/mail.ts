@@ -30,6 +30,7 @@ export interface Mail {
   body: string[];
   quickReplies: string[];
   createdAt: string;
+  inReplyToId?: string | null;
 }
 
 export interface Space {
