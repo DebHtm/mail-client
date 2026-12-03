@@ -72,6 +72,18 @@
   gap: t.$spacing-2;
 }
 
+.mail-view__action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: t.$spacing-2;
+
+  lucide-icon {
+    display: flex;
+    flex-shrink: 0;
+  }
+}
+
 .mail-view__action-btn,
 .mail-view__chip {
   min-height: controls.$button-height-lg;
@@ -202,6 +214,16 @@
 }
 
 .mail-view__submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: t.$spacing-2;
+
+  lucide-icon {
+    display: flex;
+    flex-shrink: 0;
+  }
+
   flex-shrink: 0;
   min-height: controls.$button-height-lg;
   padding: t.$spacing-3 t.$spacing-6;

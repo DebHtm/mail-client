@@ -1,4 +1,4 @@
-export type MailFolder = 'inbox' | 'snoozed' | 'sent' | 'drafts' | 'archive';
+export type MailFolder = 'inbox' | 'snoozed' | 'sent' | 'drafts' | 'archive' | 'trash';
 
 export type MailColor = 'purple' | 'orange' | 'teal' | 'blue';
 
@@ -19,6 +19,7 @@ export interface MailSender {
 export interface Mail {
   id: string;
   folder: MailFolder;
+  previousFolder?: Exclude<MailFolder, 'trash'> | null;
   space: MailSpace | null;
   isRead: boolean;
   needsReply: boolean;

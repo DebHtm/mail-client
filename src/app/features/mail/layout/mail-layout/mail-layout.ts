@@ -62,7 +62,7 @@ export class MailLayout implements OnInit {
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const folder = params.get('folder');
-      const folders: MailFolder[] = ['inbox', 'snoozed', 'sent', 'drafts', 'archive'];
+      const folders: MailFolder[] = ['inbox', 'snoozed', 'sent', 'drafts', 'archive', 'trash'];
       this.store.selectFolder(folders.find(item => item === folder) ?? 'inbox');
       this.store.selectSpace(params.get('space'));
     });

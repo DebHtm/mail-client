@@ -32,7 +32,8 @@
         "Лучше в пятницу",
         "Предложить другое время"
       ],
-      "createdAt": "2026-11-20T09:41:00+01:00"
+      "createdAt": "2026-11-20T09:41:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-102",
@@ -62,12 +63,17 @@
         "Проверил, можно мёржить",
         "Оставил пару комментов"
       ],
-      "createdAt": "2026-11-16T11:15:00+01:00"
+      "createdAt": "2026-11-16T11:15:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-103",
       "folder": "inbox",
-      "space": null,
+      "space": {
+        "id": "2452",
+        "label": "Работа",
+        "color": "purple"
+      },
       "isRead": true,
       "needsReply": false,
       "sender": {
@@ -91,7 +97,8 @@
         "Спасибо, получил",
         "Запросить PDF-квитанцию"
       ],
-      "createdAt": "2026-11-16T14:20:00+01:00"
+      "createdAt": "2026-11-16T14:20:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-104",
@@ -120,12 +127,17 @@
         "Супер, буду готов к 8",
         "Пришли геолокацию встречи"
       ],
-      "createdAt": "2026-11-15T18:30:00+01:00"
+      "createdAt": "2026-11-15T18:30:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-105",
       "folder": "inbox",
-      "space": null,
+      "space": {
+        "id": "2567",
+        "label": "Финансы",
+        "color": "orange"
+      },
       "isRead": true,
       "needsReply": false,
       "sender": {
@@ -149,7 +161,8 @@
         "Принято, посмотрю задачи",
         "Обсудим на синке"
       ],
-      "createdAt": "2026-11-12T16:05:00+01:00"
+      "createdAt": "2026-11-12T16:05:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-106",
@@ -180,7 +193,8 @@
       "quickReplies": [
         "Понятно, спасибо"
       ],
-      "createdAt": "2026-11-05T09:41:00+01:00"
+      "createdAt": "2026-11-05T09:41:00+01:00",
+      "previousFolder": null
     },
     {
       "id": "mail-107",
@@ -208,7 +222,8 @@
         "Четверг после 15:00 отлично подойдёт. Присылай файл с вопросами, успею глянуть до встречи."
       ],
       "quickReplies": [],
-      "createdAt": "2026-11-16T12:00:00+01:00"
+      "createdAt": "2026-11-16T12:00:00+01:00",
+      "previousFolder": null
     },
     {
       "recipient": "asdasd@gmail.com",
@@ -231,7 +246,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-02T19:06:58.504Z",
-      "id": "B-y_9OT"
+      "id": "B-y_9OT",
+      "previousFolder": null
     },
     {
       "recipient": "asdasd@gmail.com",
@@ -254,7 +270,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-02T19:07:01.965Z",
-      "id": "bQSljdU"
+      "id": "bQSljdU",
+      "previousFolder": null
     },
     {
       "recipient": "asfas@gmail.com",
@@ -277,7 +294,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-02T19:22:55.524Z",
-      "id": "i0w_9CQ"
+      "id": "i0w_9CQ",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -299,7 +317,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:10.858Z",
-      "id": "Vj8Lbut"
+      "id": "Vj8Lbut",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -321,7 +340,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.567Z",
-      "id": "Ze8rXib"
+      "id": "Ze8rXib",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -343,7 +363,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.687Z",
-      "id": "UAEwS6a"
+      "id": "UAEwS6a",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -365,7 +386,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.812Z",
-      "id": "wqDSeQ9"
+      "id": "wqDSeQ9",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -387,7 +409,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.390Z",
-      "id": "UyZgG_5"
+      "id": "UyZgG_5",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -409,7 +432,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.591Z",
-      "id": "z6hP64X"
+      "id": "z6hP64X",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -431,7 +455,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.789Z",
-      "id": "7o9hRpa"
+      "id": "7o9hRpa",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -453,7 +478,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.963Z",
-      "id": "IJPUbrW"
+      "id": "IJPUbrW",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -475,7 +501,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.132Z",
-      "id": "jtBqR4J"
+      "id": "jtBqR4J",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -497,7 +524,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.305Z",
-      "id": "TtjYjcC"
+      "id": "TtjYjcC",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -519,7 +547,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.480Z",
-      "id": "Em9IStI"
+      "id": "Em9IStI",
+      "previousFolder": null
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -541,7 +570,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.661Z",
-      "id": "M9MOBvB"
+      "id": "M9MOBvB",
+      "previousFolder": null
     },
     {
       "recipient": "m.savchuk@devteam.io",
@@ -549,7 +579,7 @@
       "body": [
         "фывфывфывфыв"
       ],
-      "folder": "sent",
+      "folder": "archive",
       "space": null,
       "sender": {
         "name": "Вы",
@@ -564,7 +594,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T13:34:44.324Z",
-      "id": "ZhAqVDO"
+      "id": "ZhAqVDO",
+      "previousFolder": null
     },
     {
       "recipient": "deniscamoy@gmail.com",
@@ -587,7 +618,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T14:23:30.656Z",
-      "id": "rD4Fc0l"
+      "id": "rD4Fc0l",
+      "previousFolder": null
     },
     {
       "recipient": "me@my-mail.dev",
@@ -595,7 +627,7 @@
       "body": [
         "wafegsrdtjkfylgu;h"
       ],
-      "folder": "sent",
+      "folder": "trash",
       "space": null,
       "inReplyToId": "ZhAqVDO",
       "sender": {
@@ -611,7 +643,8 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T14:23:48.079Z",
-      "id": "6ayg43x"
+      "id": "6ayg43x",
+      "previousFolder": "sent"
     },
     {
       "recipient": "d.orlov@gmail.com",
@@ -619,7 +652,7 @@
       "body": [
         "asdadasdasd"
       ],
-      "folder": "sent",
+      "folder": "inbox",
       "space": null,
       "inReplyToId": "mail-104",
       "sender": {
@@ -635,7 +668,37 @@
       "summary": "",
       "quickReplies": [],
       "createdAt": "2026-12-03T14:28:44.141Z",
-      "id": "WGHmxCM"
+      "id": "WGHmxCM",
+      "previousFolder": null
+    },
+    {
+      "recipient": "billing@cloudpay.eu",
+      "subject": "Ответ на: Инвойс №2026-114 за ноябрь подтверждён",
+      "body": [
+        "wgwehetgegrgerg"
+      ],
+      "folder": "inbox",
+      "space": {
+        "id": "2452",
+        "label": "Работа",
+        "color": "purple"
+      },
+      "inReplyToId": "mail-103",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "wgwehetgegrgerg",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-03T19:02:32.870Z",
+      "id": "q2r9KEk",
+      "previousFolder": null
     }
   ],
   "space": [

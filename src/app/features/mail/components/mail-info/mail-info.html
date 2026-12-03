@@ -8,6 +8,7 @@
             class="mail-view__action-btn"
             (click)="folderChanged.emit('snoozed')"
           >
+            <lucide-icon [img]="icons.snoozed" [size]="20" aria-hidden="true" />
             Отложить
           </button>
         }
@@ -17,7 +18,32 @@
             class="mail-view__action-btn"
             (click)="folderChanged.emit('archive')"
           >
+            <lucide-icon [img]="icons.archive" [size]="20" aria-hidden="true" />
             В архив
+          </button>
+        }
+        @if (mail().folder !== 'trash') {
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            (click)="deletLeter.emit({ id: mail().id, folder: mail().folder })"
+          >
+            Удалить
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            (click)="backLeter.emit({ id: mail().id, folder: mail().previousFolder ?? 'inbox' })"
+          >
+            Восстановить
+          </button>
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            (click)="deleteMail.emit(mail().id)"
+          >
+            Удалить полностью
           </button>
         }
       </div>
@@ -110,7 +136,10 @@
       @if (form.controls.body.touched && form.controls.body.invalid) {
         <p class="composer__error" role="alert">Напишите текст письма</p>
       }
-      <button type="submit" class="mail-view__submit-btn">Отправить</button>
+      <button type="submit" class="mail-view__submit-btn">
+        <lucide-icon [img]="icons.send" [size]="20" aria-hidden="true" />
+        Отправить
+      </button>
     </form>
   </footer>
 </section>

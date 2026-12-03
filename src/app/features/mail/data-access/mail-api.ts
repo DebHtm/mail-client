@@ -25,9 +25,25 @@ export class MailApi {
   }
 
   markAsRead(id: string): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`,
-    { isRead: true },
-  );
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { isRead: true });
+  }
+
+  moveToTrash(id: string, folder: MailFolder): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, {
+      folder: 'trash',
+      previousFolder: folder,
+    });
+  }
+
+  moveToMail(id: string, folder: MailFolder): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, {
+      folder: folder,
+      previousFolder: null,
+    });
+  }
+
+  deleteMail(id: string): Observable<Mail> {
+    return this.http.delete<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }
 
   fetchSpace(): Observable<Space[]> {
@@ -43,8 +59,6 @@ export class MailApi {
   }
 
   changeFolder(id: string, fold: MailFolder): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`,
-    { folder: fold},
-  );
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { folder: fold });
   }
 }

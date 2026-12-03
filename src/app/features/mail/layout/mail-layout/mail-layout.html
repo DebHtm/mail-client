@@ -60,6 +60,9 @@
           (folderChanged)="store.changeFolder(mail.id, $event)"
           (leterCreated)="createReply($event, replyInfo)"
           (mailReplyTo)="openMail($event)"
+          (deletLeter)="store.trashMail($event.id, $event.folder)"
+          (backLeter)="store.moveMail($event.id, $event.folder)"
+          (deleteMail)="store.deleteMail($event)"
         />
         </div>
       }

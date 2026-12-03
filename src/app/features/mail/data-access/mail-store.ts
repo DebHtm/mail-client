@@ -79,6 +79,7 @@ export class MailStore {
       sent: 0,
       drafts: 0,
       archive: 0,
+      trash: 0,
     };
     for (const mail of this.mailsState()) counts[mail.folder]++;
     return counts;
@@ -190,6 +191,33 @@ export class MailStore {
     });
   }
 
+  trashMail(id: string, folder: MailFolder): void {
+    if (folder === 'trash') return;
+    this.api.moveToTrash(id, folder).subscribe({
+      next: (updateMail) => {
+        this.mailsState.update((mails) =>
+          mails.map((mail) => (mail.id === updateMail.id ? updateMail : mail)),
+        );
+      },
+      error: (error) => {
+        console.log('Ne ydalos polijit v karziny', error);
+      },
+    });
+  }
+
+  moveMail(id: string, folder: MailFolder): void {
+    this.api.moveToMail(id, folder).subscribe({
+      next: (updateMail) => {
+        this.mailsState.update((mails) =>
+          mails.map((mail) => (mail.id === updateMail.id ? updateMail : mail)),
+        );
+      },
+      error: (error) => {
+        console.log('Ne ydalos vostavit', error);
+      },
+    });
+  }
+
   readonly groupedMails = computed(() => {
     const unread: Mail[] = [];
     const today: Mail[] = [];
@@ -230,15 +258,30 @@ export class MailStore {
     });
   }
 
-addMail(mail: Omit<Mail, 'id'>, onSuccess: () => void): void {
-  this.api.addMail(mail).subscribe({
-    next: createdMail => {
-      this.mailsState.update(mails => [...mails, createdMail]);
-      onSuccess();
-    },
-    error: error => {
-      console.error('Не удалось сохранить письмо', error);
-    },
-  });
-}
+  addMail(mail: Omit<Mail, 'id'>, onSuccess: () => void): void {
+    this.api.addMail(mail).subscribe({
+      next: (createdMail) => {
+        this.mailsState.update((mails) => [...mails, createdMail]);
+        onSuccess();
+      },
+      error: (error) => {
+        console.error('Не удалось сохранить письмо', error);
+      },
+    });
+  }
+
+  deleteMail(id: string): void {
+    this.api.deleteMail(id).subscribe({
+      next: () => {
+        this.mailsState.update((mails) => mails.filter((mail) => mail.id !== id));
+
+        if (this.selectedIdState() === id) {
+          this.selectedIdState.set(null);
+        }
+      },
+      error: (error) => {
+        console.error('Не удалось удалить письмо', error);
+      },
+    });
+  }
 }

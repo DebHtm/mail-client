@@ -6,11 +6,11 @@
     <h2 class="logoH">Mail</h2>
   </div>
   <div class="input-wrapper">
-    <span class="icon">🔍</span>
+    <lucide-icon class="icon" name="mail-search" [img]="icons.search" [size]="20" aria-hidden="true" />
     <input #searchInput type="search" placeholder="Поиск писем в текущей папке"
       aria-label="Поиск писем в текущей папке" class="input"
       [value]="searchQuery()" (input)="searchChanged.emit(searchInput.value)" />
-    <span class="icon">🛠️</span>
+    <lucide-icon class="icon" name="sliders-vertical" [img]="icons.filters" [size]="20" aria-hidden="true" />
   </div>
   <a href="/" class="user">
     <img src="images/user.png" alt="userLogo" />

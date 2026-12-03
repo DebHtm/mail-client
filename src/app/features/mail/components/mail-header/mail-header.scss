@@ -48,6 +48,11 @@ header {
 }
 
 .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: t.$text-secondary;
   width: controls.$avatar-sm;
   height: controls.$avatar-sm;
 }

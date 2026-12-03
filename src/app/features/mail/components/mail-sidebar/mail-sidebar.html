@@ -1,5 +1,8 @@
 <aside class="sidebar" aria-label="Mail sidebar">
-  <button type="button" class="sidebar__btn" (click)="closed.emit()">+ Написать</button>
+  <button type="button" class="sidebar__btn" (click)="closed.emit()">
+    <lucide-icon name="mail-send" [img]="mailSendIcon" [size]="20" aria-hidden="true" />
+    Написать
+  </button>
 
   <nav class="sidebar__nav">
     <ul class="sidebar__list">
@@ -13,6 +16,9 @@
             [class.sidebar__link--active]="selectedFolder() === folder.id"
             [attr.aria-current]="selectedFolder() === folder.id ? 'page' : null"
           >
+            <span class="sidebar__folder-icon" aria-hidden="true">
+              <lucide-icon [img]="folder.icon" [size]="folder.size" />
+            </span>
             <span class="sidebar__label">{{ folder.label }}</span>
             <span class="sidebar__badge">{{ folderCounts()[folder.id] }}</span>
           </a>
@@ -22,6 +28,7 @@
     <div class="sidebar__section">
       <h2 class="sidebar__section-title">ПРОСТРАНСТВА</h2>
       <button type="button" class="sidebar__btn" (click)="spaceFormRequested.emit()">
+        <lucide-icon [img]="folderPlusIcon" [size]="20" aria-hidden="true" />
         Добавить пространство
       </button>
       <ul class="sidebar__list">
