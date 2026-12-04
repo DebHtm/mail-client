@@ -341,7 +341,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.567Z",
       "id": "Ze8rXib",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -364,7 +365,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.687Z",
       "id": "UAEwS6a",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -387,7 +389,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:13.812Z",
       "id": "wqDSeQ9",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -410,7 +413,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.390Z",
       "id": "UyZgG_5",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -433,7 +437,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.591Z",
       "id": "z6hP64X",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -456,7 +461,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.789Z",
       "id": "7o9hRpa",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -479,7 +485,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:14.963Z",
       "id": "IJPUbrW",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -502,7 +509,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.132Z",
       "id": "jtBqR4J",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -525,7 +533,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.305Z",
       "id": "TtjYjcC",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -548,7 +557,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.480Z",
       "id": "Em9IStI",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "billing@cloudpay.eu",
@@ -571,7 +581,8 @@
       "quickReplies": [],
       "createdAt": "2026-12-03T13:30:15.661Z",
       "id": "M9MOBvB",
-      "previousFolder": null
+      "previousFolder": "drafts",
+      "folder": "trash"
     },
     {
       "recipient": "m.savchuk@devteam.io",
@@ -747,6 +758,30 @@
       "quickReplies": [],
       "createdAt": "2026-12-04T13:11:44.368Z",
       "id": "Au_B_1b"
+    },
+    {
+      "recipient": "me@my-mail.dev",
+      "subject": "Ответ на: Ответ на: asdadasdad",
+      "body": [
+        "укеронпо"
+      ],
+      "folder": "sent",
+      "space": null,
+      "inReplyToId": "Au_B_1b",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "укеронпо",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-04T13:58:47.700Z",
+      "id": "IQtPUl1"
     }
   ],
   "space": [

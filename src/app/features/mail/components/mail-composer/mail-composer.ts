@@ -1,8 +1,19 @@
-import { Component, input, output, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  output,
+  type OnChanges,
+  type SimpleChanges,
+} from '@angular/core';
 import { Clock, FileText, Link, LucideAngularModule, Paperclip } from 'lucide-angular';
-import { Mail, MailFolder, Space } from '../../models/mail';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import type { Mail } from '../../models/mail';
+import type { Space } from '../../models/space';
+import type { ComposerFolder } from '../../models/mail-folder';
+import type { ComposeMailRequest } from '../../models/mail-commands';
 import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
+import { trimmedRequired } from '../../../../shared/forms/trimmed-required';
 
 @Component({
   selector: 'app-mail-composer',
@@ -12,35 +23,28 @@ import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
 })
 export class MailComposer implements OnChanges {
   readonly draft = input<Mail | null>(null);
+  readonly spaces = input.required<readonly Space[]>();
   readonly saving = input(false);
   readonly saveError = input<string | null>(null);
-  protected readonly icons = { paperclip: Paperclip, link: Link, clock: Clock, file: FileText };
   readonly closed = output<void>();
-  readonly workSpace = input.required<Space[]>();
-  readonly leterCreated = output<{
-    recipient: string;
-    subject: string;
-    body: string;
-    spaceId: string;
-    folder: MailFolder;
-  }>();
+  readonly saveRequested = output<ComposeMailRequest>();
+  protected readonly availableSpaces = computed(() => {
+    const spaces = this.spaces();
+    const previous = this.draft()?.space;
+    return previous && !spaces.some((space) => space.id === previous.id)
+      ? [...spaces, previous]
+      : spaces;
+  });
+  protected readonly icons = { paperclip: Paperclip, link: Link, clock: Clock, file: FileText };
 
   readonly form = new FormGroup({
     recipient: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email],
+      validators: [trimmedRequired, Validators.email],
     }),
-    subject: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    body: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    spaceId: new FormControl('', {
-      nonNullable: true,
-    }),
+    subject: new FormControl('', { nonNullable: true, validators: [trimmedRequired] }),
+    body: new FormControl('', { nonNullable: true, validators: [trimmedRequired] }),
+    spaceId: new FormControl('', { nonNullable: true }),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -54,16 +58,16 @@ export class MailComposer implements OnChanges {
     });
   }
 
-  submit(folder: MailFolder): void {
+  close(): void {
+    if (!this.saving()) this.closed.emit();
+  }
+
+  submit(folder: ComposerFolder): void {
     if (this.saving()) return;
     if (folder === 'sent' && this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-
-    this.leterCreated.emit({
-      ...this.form.getRawValue(),
-      folder,
-    });
+    this.saveRequested.emit({ ...this.form.getRawValue(), folder });
   }
 }

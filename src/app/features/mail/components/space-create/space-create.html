@@ -1,0 +1,60 @@
+<section
+  class="space-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="space-title"
+  appModalKeyboard
+  (modalConfirm)="submit()"
+  (modalDismiss)="close()"
+>
+  <header class="space-modal__header">
+    <h2 id="space-title">Новое пространство</h2>
+    <p>Группируйте письма по проектам, учёбе или личным делам</p>
+    <button
+      type="button"
+      class="space-modal__close"
+      [disabled]="saving()"
+      aria-label="Закрыть"
+      (click)="close()"
+    >
+      ×
+    </button>
+  </header>
+  @if (saveError(); as error) {
+    <p class="space-modal__error" role="alert">{{ error }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="space-modal__body">
+      <label for="space-name">Название пространства</label>
+
+      <input id="space-name" type="text" formControlName="name" placeholder="Например, Учёба" />
+
+      <fieldset>
+        <legend>Цвет пространства</legend>
+
+        @for (color of colors; track color.value) {
+          <label class="space-modal__option">
+            <input type="radio" formControlName="color" [value]="color.value" />
+            <span class="space-modal__color">
+              <span
+                class="space-modal__dot space-modal__dot--{{ color.value }}"
+                aria-hidden="true"
+              ></span>
+              {{ color.label }}
+            </span>
+          </label>
+        }
+      </fieldset>
+    </div>
+
+    <footer class="space-modal__footer">
+      <button class="space-modal__submit" type="submit" [disabled]="saving() || form.invalid">
+        Создать пространство
+      </button>
+
+      <button class="space-modal__cancel" [disabled]="saving()" type="button" (click)="close()">
+        Отмена
+      </button>
+    </footer>
+  </form>
+</section>

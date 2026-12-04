@@ -4,4 +4,12 @@
   width: 100%;
 }
 
-.listcontainer { min-width: 0; }
+.mail-list {
+  min-width: 0;
+
+  &__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

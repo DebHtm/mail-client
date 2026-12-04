@@ -1,4 +1,5 @@
 @use '../../../../../styles/tokens' as t;
+@use '../../../../../styles/layout' as layout;
 
 .app-shell {
   width: 100%;
@@ -20,7 +21,7 @@
   min-height: 100dvh;
 }
 
-.conteiner {
+.mail-layout {
   display: flex;
   align-items: stretch;
   gap: t.$spacing-6;
@@ -29,6 +30,8 @@
 }
 
 .mail-workspace {
+  --reader-min-width: #{layout.$reader-min-width};
+  --list-min-width: #{layout.$mail-list-min-width};
   display: flex;
   align-items: stretch;
   gap: t.$spacing-6;
@@ -37,14 +40,19 @@
 
   &__list {
     flex: 1 1 0;
-    min-width: 280px;
+    min-width: var(--list-min-width);
     overflow-wrap: anywhere;
   }
 
   &__reader {
     position: relative;
     display: flex;
-    flex: 0 0 clamp(360px, var(--reader-width, 55%), calc(100% - 304px));
+    flex: 0 0
+      clamp(
+        var(--reader-min-width),
+        var(--reader-width, 55%),
+        calc(100% - var(--list-min-width) - 24px)
+      );
     min-width: 0;
   }
 
@@ -69,27 +77,42 @@
     }
 
     &:hover::after,
-    &:focus-visible::after { background: t.$primary; }
-    &:focus-visible { outline: 2px solid t.$primary; }
+    &:focus-visible::after {
+      background: t.$primary;
+    }
+    &:focus-visible {
+      outline: 2px solid t.$primary;
+    }
   }
 
-  &--resizing {
+  &.is-resizing {
     user-select: none;
     cursor: col-resize;
-    .mail-workspace__resize::after { background: t.$primary; }
+    .mail-workspace__resize::after {
+      background: t.$primary;
+    }
   }
 }
 
 @media (max-width: 1100px) {
   .mail-workspace {
     flex-direction: column;
-    &__list { min-width: 0; flex: none; }
-    &__reader { flex: none; width: 100%; }
-    &__resize { display: none; }
+    &__list {
+      min-width: 0;
+      flex: none;
+    }
+    &__reader {
+      flex: none;
+      width: 100%;
+    }
+    &__resize {
+      display: none;
+    }
   }
 }
 
 @media (max-width: 700px) {
-  .conteiner { flex-direction: column; }
+  .mail-layout {
+    flex-direction: column;
+  }
 }
-

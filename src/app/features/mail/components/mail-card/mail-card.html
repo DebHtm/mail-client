@@ -1,0 +1,19 @@
+<button type="button" class="mail-card" (click)="mailSelected.emit(mail().id)">
+  <img
+    [src]="mail().sender.avatarUrl ?? 'images/user.png'"
+    [alt]="mail().sender.name"
+    class="mail-card__avatar"
+  />
+  <span class="mail-card__content">
+    <span class="mail-card__header">
+      <span class="mail-card__sender"
+        >{{ mail().sender.name }}{{ mail().folder === 'drafts' ? ' (Черновик)' : '' }}</span
+      >
+      <time class="mail-card__date" [attr.datetime]="mail().createdAt">{{
+        mail().createdAt | date: 'dd.MM.yyyy'
+      }}</time>
+    </span>
+    <span class="mail-card__subject">{{ mail().subject || '(Без темы)' }}</span>
+    <span class="mail-card__preview">{{ mail().preview }}</span>
+  </span>
+</button>

@@ -1,59 +1,166 @@
-# MailClient
+# Mail Client
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.29.
+Учебный почтовый клиент на Angular 21, Signals, Reactive Forms и SCSS.
+JSON Server используется как временный API. Запись письма в «Отправленные» пока
+не доставляет его на реальные email-адреса.
 
-## Development server
+## Запуск
 
-To start a local development server, run:
+В корне `mail-client`:
 
-```bash
-ng serve
+```powershell
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Во втором терминале, из той же папки:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npx json-server --watch data.json --port 3000
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+В версиях JSON Server, где наблюдение включено автоматически, уберите `--watch`.
+Приложение: `http://localhost:4200`, API: `http://localhost:3000`.
+Не запускайте сервер с соседним одноимённым файлом за пределами проекта.
 
-```bash
-ng generate --help
+```powershell
+npm run build
+npm test -- --watch=false
 ```
 
-## Building
+## Структура и ответственность
 
-To build the project run:
-
-```bash
-ng build
+```text
+src/app/
+  features/mail/
+    models/          Типы писем, пространств, папок и команд
+    domain/          Чистые функции сборки и отбора писем
+    data-access/     HTTP, адаптеры JSON и состояние
+    components/      Интерфейс: inputs внутрь, outputs наружу
+    layout/          Маршруты и координация интерфейса
+    ui/              Данные иконок
+    testing/         Общие тестовые данные
+  shared/
+    directives/      Клавиатура модальных окон и изменение ширины панели
+    forms/           Общие валидаторы
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### Модели
 
-## Running unit tests
+- `mail.ts`: неизменяемые типы `Mail`, `NewMail`, `MailSender`, `MailGroups`.
+- `space.ts`: один тип `Space` с полями `id`, `name`, `color`;
+  `CreateSpaceRequest` и варианты цветов.
+- `mail-folder.ts`: единственный справочник папок `MAIL_FOLDERS`,
+  типы `MailFolder`, `ComposerFolder`, `RestorableFolder`, разбор URL.
+- `mail-commands.ts`: данные редактора `ComposeMailRequest`, ответа `ReplyRequest`,
+  подтверждения `ReplyReceipt`, ограниченные изменения `DraftChanges`
+  и результат операции `SaveResult<T>`.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Поля формы не равны всему объекту письма. Отправитель, дата, превью и прочие
+служебные значения добавляются фабрикой. `DraftChanges` не позволяет случайно
+перезаписать ID или отправителя.
 
-```bash
-ng test
-```
+### API и совместимость данных
 
-## Running end-to-end tests
+`MailApi` работает только с `/emails`, `SpacesApi` — только с `/space`.
+Базовый адрес задаётся провайдером `MAIL_API_BASE_URL`.
 
-For end-to-end (e2e) testing, run:
+`mail-dto.ts` и `space-dto.ts` изолируют формат JSON Server:
+числовые ID преобразуются в строки, старое поле вложенного пространства
+`label` становится внутренним `name`. При записи сохраняется совместимый
+формат с `label`. Файл `data.json` не мигрируется и не переписывается рефакторингом.
 
-```bash
-ng e2e
-```
+Старые тестовые письма без `folder` отображаются как черновики:
+это запасное поведение адаптера, а не исправление исходного файла.
+Историческая ссылка на пространство, которого больше нет в справочнике,
+сохраняется при редактировании черновика, пока пользователь сам её не сменит.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Внутри приложения ID — строки. Хранение пространства вложенным объектом пока
+оставлено для совместимости; переход к отдельному `spaceId` на backend —
+другая миграция. Типизация DTO не заменяет полную проверку недоверенного JSON.
 
-## Additional Resources
+### Store
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`MailStore` хранит письма, выбранный ID, фильтры, загрузку и ошибки.
+Группы и счётчики вычисляются через `computed`; наружу доступны сигналы для чтения
+и readonly-массивы. `SpacesStore` отдельно хранит и создаёт пространства.
+
+Подписки на HTTP преобразуются в Promise через `firstValueFrom` внутри store.
+Методы возвращают `SaveResult<T>`: `{ ok: true, value }` или `{ ok: false, error }`.
+Layout не подписывается на HTTP повторно и не передаёт callback-функции в store.
+
+Записи для одного письма блокируются на время активного запроса:
+два PATCH одного письма не выполняются одновременно. Письмо по прямому URL
+отмечается прочитанным и тогда, когда ID появился раньше ответа списка.
+
+`CurrentDay` обновляет день после местной полуночи и при возврате на вкладку,
+чтобы группы «Сегодня» / «Ранее» не зависели от нового HTTP-запроса.
+
+### Domain
+
+`mail-factory.ts` содержит `createMail`, `createReply`, `updateDraft`.
+Функции получают данные явно и не зависят от компонентов или HTTP.
+Временный отправитель определяется один раз провайдером `CURRENT_MAIL_USER`;
+после внедрения авторизации его нужно заменить профилем пользователя.
+
+`mail-selectors.ts` содержит поиск, фильтрацию папок и пространств,
+сортировку по дате, подсчёт папок и группировку. Исходный массив не меняется.
+
+### Layout и компоненты
+
+`MailLayout` читает URL, открывает диалоги, вызывает фабрики и store,
+передаёт загрузку, ошибки и подтверждения дочерним компонентам.
+Он не управляет `MailInfo.form` и не обрабатывает движения мыши.
+
+`MailComposer` принимает `draft` либо `null`.
+Сохранение существующего черновика идёт через PATCH того же ID,
+нового письма — через POST. Отмена не сохраняет форму.
+
+`MailInfo` отправляет `ReplyRequest` с ID исходного письма и текстом.
+После сохранения Layout передаёт `ReplyReceipt`; компонент сам очищает
+поле только для соответствующего письма и неизменённого текста.
+
+`ResizePane` управляет указателем и клавиатурой разделителя.
+Минимальные размеры задаются SCSS-переменными и передаются через CSS-переменные.
+`ModalKeyboard` отвечает за Enter, Ctrl/Cmd+Enter и Escape.
+
+## Переименования при рефакторинге
+
+| Раньше                                  | Теперь                                 |
+| --------------------------------------- | -------------------------------------- |
+| `mail-cardleter` / `MailCardleter`      | `mail-card` / `MailCard`               |
+| `mail-space` / компонент `MailSpace`    | `space-create` / `SpaceCreate`         |
+| `writeMassage`                          | `composerOpen`                         |
+| `spaceFormOpen`                         | `spaceDialogOpen`                      |
+| `workSpace`                             | `spaces`                               |
+| `leterCreated` редактора                | `saveRequested`                        |
+| `leterCreated` просмотра                | `replyRequested`                       |
+| `deletLeter`                            | `trashRequested`                       |
+| `backLeter`                             | `restoreRequested`                     |
+| `deleteMail` output                     | `deleteRequested`                      |
+| `mailReplyTo`                           | `originalRequested`                    |
+| `closed` у сайдбара                     | `composeRequested`                     |
+| `spaceFormRequested`                    | `spaceCreateRequested`                 |
+| `loadMail` / `loadSpace`                | `MailStore.load` / `SpacesStore.load`  |
+| `moveMail`                              | `restoreMail`                          |
+| `.conteiner` / `.listcontainer__leters` | `.mail-layout` / `.mail-list__section` |
+
+## Основные цепочки
+
+- Фильтры: ссылка сайдбара → URL → Layout → MailStore →
+  domain-селекторы → MailList → MailCard.
+- Редактор: `saveRequested` → Layout → фабрика → MailStore → API →
+  состояние → закрытие при успехе; при ошибке текст остаётся.
+- Ответ: `replyRequested` → Layout → `createReply` → MailStore →
+  `ReplyReceipt` → MailInfo самостоятельно очищает поле.
+- Пространства: `SpaceCreate` → Layout → SpacesStore → SpacesApi →
+  обновлённый список в сайдбаре.
+- Корзина: кнопка отдаёт только ID; store сам берёт актуальную папку,
+  сохраняет `previousFolder`, восстанавливает или окончательно удаляет запись.
+
+## Границы текущей версии
+
+Рефакторинг не добавляет настоящий backend, авторизацию, доставку email,
+загрузку вложений или генерацию сути письма. Пример вложения и дополнительные
+инструменты редактора остаются макетными элементами.
+Полная проверка адаптивности и визуальные e2e-проверки — отдельный этап.

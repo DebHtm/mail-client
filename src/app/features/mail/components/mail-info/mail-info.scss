@@ -1,6 +1,17 @@
 @use '../../../../../styles/controls' as controls;
 @use '../../../../../styles/tokens' as t;
 
+.mail-view__error {
+  color: t.$danger;
+  font-size: t.$font-size-sm;
+}
+
+.mail-view__action-btn:disabled,
+.mail-view__submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .mail-view__space-picker {
   display: flex;
   align-items: center;
@@ -24,7 +35,10 @@
     }
   }
 
-  p { color: t.$danger; margin: 0; }
+  p {
+    color: t.$danger;
+    margin: 0;
+  }
 }
 
 .mail-view__user {
@@ -94,7 +108,9 @@
   color: t.$text-primary;
   line-height: t.$line-height-normal;
   cursor: pointer;
-  transition: background-color t.$transition-fast, border-color t.$transition-fast;
+  transition:
+    background-color t.$transition-fast,
+    border-color t.$transition-fast;
 
   &:hover {
     background: t.$primary-soft;

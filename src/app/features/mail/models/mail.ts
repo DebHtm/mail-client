@@ -1,41 +1,36 @@
-export type MailFolder = 'inbox' | 'snoozed' | 'sent' | 'drafts' | 'archive' | 'trash';
-
-export type MailColor = 'purple' | 'orange' | 'teal' | 'blue';
-
-export interface MailSpace {
-  id: string;
-  label: string;
-  color: MailColor;
-}
+import type { MailFolder, RestorableFolder } from './mail-folder';
+import type { MailColor, Space } from './space';
 
 export interface MailSender {
-  name: string;
-  email: string;
-  initials: string;
-  avatarUrl: string | null;
-  avatarTheme: MailColor;
+  readonly name: string;
+  readonly email: string;
+  readonly initials: string;
+  readonly avatarUrl: string | null;
+  readonly avatarTheme: MailColor;
 }
 
 export interface Mail {
-  id: string;
-  folder: MailFolder;
-  previousFolder?: Exclude<MailFolder, 'trash'> | null;
-  space: MailSpace | null;
-  isRead: boolean;
-  needsReply: boolean;
-  sender: MailSender;
-  recipient: string;
-  subject: string;
-  preview: string;
-  summary: string;
-  body: string[];
-  quickReplies: string[];
-  createdAt: string;
-  inReplyToId?: string | null;
+  readonly id: string;
+  readonly folder: MailFolder;
+  readonly previousFolder?: RestorableFolder | null;
+  readonly space: Space | null;
+  readonly isRead: boolean;
+  readonly needsReply: boolean;
+  readonly sender: MailSender;
+  readonly recipient: string;
+  readonly subject: string;
+  readonly preview: string;
+  readonly summary: string;
+  readonly body: readonly string[];
+  readonly quickReplies: readonly string[];
+  readonly createdAt: string;
+  readonly inReplyToId?: string | null;
 }
 
-export interface Space {
-  id: string | number;
-  name: string;
-  color: MailColor;
+export type NewMail = Omit<Mail, 'id'>;
+
+export interface MailGroups {
+  readonly unread: readonly Mail[];
+  readonly today: readonly Mail[];
+  readonly earlier: readonly Mail[];
 }

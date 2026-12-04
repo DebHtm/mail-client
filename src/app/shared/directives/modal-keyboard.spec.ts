@@ -4,11 +4,18 @@ import { ModalKeyboard } from './modal-keyboard';
 
 @Component({
   imports: [ModalKeyboard],
-  template: `<section appModalKeyboard (modalConfirm)="confirm = confirm + 1" (modalDismiss)="dismiss = dismiss + 1">
+  template: `<section
+    appModalKeyboard
+    (modalConfirm)="confirm = confirm + 1"
+    (modalDismiss)="dismiss = dismiss + 1"
+  >
     <input /><textarea></textarea><button type="button">Cancel</button>
   </section>`,
 })
-class TestModal { confirm = 0; dismiss = 0; }
+class TestModal {
+  confirm = 0;
+  dismiss = 0;
+}
 
 describe('Modal keyboard shortcuts', () => {
   it('confirms from an input, preserves textarea Enter, and supports Ctrl+Enter and Escape', () => {
@@ -17,7 +24,9 @@ describe('Modal keyboard shortcuts', () => {
     const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
     const key = (element: HTMLElement, name: string, ctrlKey = false) => {
-      element.dispatchEvent(new KeyboardEvent('keydown', { key: name, ctrlKey, bubbles: true, cancelable: true }));
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, ctrlKey, bubbles: true, cancelable: true }),
+      );
     };
     key(input, 'Enter');
     expect(fixture.componentInstance.confirm).toBe(1);

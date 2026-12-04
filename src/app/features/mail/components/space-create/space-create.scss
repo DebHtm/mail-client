@@ -1,6 +1,11 @@
 @use '../../../../../styles/tokens' as t;
 @use '../../../../../styles/controls' as controls;
 
+.space-modal__error {
+  margin: t.$spacing-4 t.$spacing-6;
+  color: t.$danger;
+}
+
 :host {
   position: fixed;
   inset: 0;
@@ -39,7 +44,11 @@
       line-height: t.$line-height-tight;
     }
 
-    p { margin: 0; color: t.$text-secondary; font-size: t.$font-size-base; }
+    p {
+      margin: 0;
+      color: t.$text-secondary;
+      font-size: t.$font-size-base;
+    }
   }
 
   &__close {
@@ -54,7 +63,9 @@
     color: t.$text-secondary;
     font-size: t.$font-size-3xl;
     cursor: pointer;
-    &:hover { background: t.$primary-soft; }
+    &:hover {
+      background: t.$primary-soft;
+    }
   }
 
   &__body {
@@ -80,7 +91,9 @@
       background: t.$primary-soft;
       color: t.$text-primary;
       font: inherit;
-      &::placeholder { color: t.$text-muted; }
+      &::placeholder {
+        color: t.$text-muted;
+      }
     }
 
     fieldset {
@@ -129,7 +142,9 @@
     border: 1px solid t.$border-strong;
     border-radius: t.$radius-md;
     font-size: t.$font-size-base;
-    transition: background-color t.$transition-fast, border-color t.$transition-fast;
+    transition:
+      background-color t.$transition-fast,
+      border-color t.$transition-fast;
   }
 
   &__dot {
@@ -137,9 +152,15 @@
     height: t.$spacing-3;
     flex-shrink: 0;
     border-radius: t.$radius-full;
-    &--purple { background: t.$workspace-work; }
-    &--orange { background: t.$workspace-finance; }
-    &--teal { background: t.$workspace-personal; }
+    &--purple {
+      background: t.$workspace-work;
+    }
+    &--orange {
+      background: t.$workspace-finance;
+    }
+    &--teal {
+      background: t.$workspace-personal;
+    }
   }
 
   &__footer {
@@ -167,16 +188,25 @@
     order: -1;
     background: transparent;
     color: t.$text-secondary;
-    &:hover { background: t.$primary-light; }
+    &:hover {
+      background: t.$primary-light;
+    }
   }
 
   &__submit {
     background: t.$primary;
     color: t.$text-inverse;
     font-weight: t.$font-weight-semibold;
-    &:hover:not(:disabled) { background: t.$primary-hover; }
-    &:active:not(:disabled) { background: t.$primary-active; }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      background: t.$primary-hover;
+    }
+    &:active:not(:disabled) {
+      background: t.$primary-active;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 
   input:focus-visible,
@@ -187,14 +217,23 @@
 }
 
 @media (max-width: 520px) {
-  :host { padding: t.$spacing-3; }
+  :host {
+    padding: t.$spacing-3;
+  }
   .space-modal {
     max-height: calc(100dvh - 24px);
     &__body {
       padding: t.$spacing-4;
-      fieldset { grid-template-columns: 1fr; }
+      fieldset {
+        grid-template-columns: 1fr;
+      }
     }
-    &__color { justify-content: flex-start; padding-inline: t.$spacing-4; }
-    &__footer { padding: t.$spacing-4; }
+    &__color {
+      justify-content: flex-start;
+      padding-inline: t.$spacing-4;
+    }
+    &__footer {
+      padding: t.$spacing-4;
+    }
   }
 }

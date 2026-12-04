@@ -1,68 +1,39 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { Mail, MailColor, MailFolder, MailSpace, Space } from '../models/mail';
+import { map, type Observable } from 'rxjs';
+import type { Mail, NewMail } from '../models/mail';
+import type { MailChanges } from '../models/mail-commands';
+import { MAIL_API_BASE_URL } from './mail-api.config';
+import { fromMailDto, toMailChangesDto, toMailDto, type MailDto } from './mail-dto';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class MailApi {
-  private readonly apiUrl = 'http://localhost:3000/emails';
-  private readonly spaceUrl = 'http://localhost:3000/space';
+  private readonly http = inject(HttpClient);
+  private readonly url = `${inject(MAIL_API_BASE_URL)}/emails`;
 
-  constructor(private http: HttpClient) {}
-
-  fetchMails(): Observable<Mail[]> {
-    return this.http.get<Mail[]>(this.apiUrl);
-  }
-
-  addMail(mail: Omit<Mail, 'id'>): Observable<Mail> {
-    return this.http.post<Mail>(this.apiUrl, mail);
-  }
-
-  updateDraft(id: string, changes: Partial<Omit<Mail, 'id'>>): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, changes);
+  fetchMails(): Observable<readonly Mail[]> {
+    return this.http.get<MailDto[]>(this.url).pipe(map((mails) => mails.map(fromMailDto)));
   }
 
   fetchMail(id: string): Observable<Mail> {
-    return this.http.get<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
+    return this.http.get<MailDto>(this.mailUrl(id)).pipe(map(fromMailDto));
   }
 
-  markAsRead(id: string): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { isRead: true });
+  createMail(mail: NewMail): Observable<Mail> {
+    return this.http.post<MailDto>(this.url, toMailDto(mail)).pipe(map(fromMailDto));
   }
 
-  moveToTrash(id: string, folder: MailFolder): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, {
-      folder: 'trash',
-      previousFolder: folder,
-    });
+  updateMail(id: string, changes: MailChanges): Observable<Mail> {
+    return this.http
+      .patch<MailDto>(this.mailUrl(id), toMailChangesDto(changes))
+      .pipe(map(fromMailDto));
   }
 
-  moveToMail(id: string, folder: MailFolder): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, {
-      folder: folder,
-      previousFolder: null,
-    });
+  deleteMail(id: string): Observable<void> {
+    return this.http.delete<void>(this.mailUrl(id));
   }
 
-  deleteMail(id: string): Observable<Mail> {
-    return this.http.delete<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
-  }
-
-  fetchSpace(): Observable<Space[]> {
-    return this.http.get<Space[]>(this.spaceUrl);
-  }
-
-  assignSpace(id: string, space: MailSpace | null): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { space });
-  }
-
-  addSpace(name: string, color: MailColor): Observable<Space> {
-    return this.http.post<Space>(this.spaceUrl, { name, color });
-  }
-
-  changeFolder(id: string, fold: MailFolder): Observable<Mail> {
-    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, { folder: fold });
+  private mailUrl(id: string): string {
+    return `${this.url}/${encodeURIComponent(id)}`;
   }
 }

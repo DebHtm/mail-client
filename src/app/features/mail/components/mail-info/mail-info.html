@@ -2,20 +2,22 @@
   <header class="mail-view__header">
     <div class="mail-view__toolbar">
       <div class="mail-view__actions" role="group" aria-label="Действия с письмом">
-        @if (!(mail().folder === 'snoozed')) {
+        @if (mail().folder !== 'snoozed' && mail().folder !== 'trash') {
           <button
             type="button"
             class="mail-view__action-btn"
+            [disabled]="busy()"
             (click)="folderChanged.emit('snoozed')"
           >
             <lucide-icon [img]="icons.snoozed" [size]="20" aria-hidden="true" />
             Отложить
           </button>
         }
-        @if (!(mail().folder === 'archive')) {
+        @if (mail().folder !== 'archive' && mail().folder !== 'trash') {
           <button
             type="button"
             class="mail-view__action-btn"
+            [disabled]="busy()"
             (click)="folderChanged.emit('archive')"
           >
             <lucide-icon [img]="icons.archive" [size]="20" aria-hidden="true" />
@@ -26,7 +28,8 @@
           <button
             type="button"
             class="mail-view__action-btn"
-            (click)="deletLeter.emit({ id: mail().id, folder: mail().folder })"
+            [disabled]="busy()"
+            (click)="trashRequested.emit(mail().id)"
           >
             Удалить
           </button>
@@ -34,11 +37,17 @@
           <button
             type="button"
             class="mail-view__action-btn"
-            (click)="backLeter.emit({ id: mail().id, folder: mail().previousFolder ?? 'inbox' })"
+            [disabled]="busy()"
+            (click)="restoreRequested.emit(mail().id)"
           >
             Восстановить
           </button>
-          <button type="button" class="mail-view__action-btn" (click)="deleteMail.emit(mail().id)">
+          <button
+            type="button"
+            class="mail-view__action-btn"
+            [disabled]="busy()"
+            (click)="deleteRequested.emit(mail().id)"
+          >
             Удалить полностью
           </button>
         }
@@ -46,6 +55,7 @@
           <button
             type="button"
             class="mail-view__action-btn"
+            [disabled]="busy()"
             (click)="editRequested.emit()"
           >
             Редактировать
@@ -59,7 +69,7 @@
 
     <h1 class="mail-view__subject" id="mail-subject">
       @if (mail().inReplyToId; as replyId) {
-        <button type="button" (click)="mailReplyTo.emit(replyId)">
+        <button type="button" (click)="originalRequested.emit(replyId)">
           {{ mail().subject }}
         </button>
       } @else {
@@ -77,7 +87,7 @@
         <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
 
         <span class="mail-view__meta"
-          >кому: {{ mail().recipient }} · {{ mail().space?.label ?? 'Без пространства' }}</span
+          >кому: {{ mail().recipient }} · {{ mail().space?.name ?? 'Без пространства' }}</span
         >
       </div>
     </div>
@@ -89,19 +99,16 @@
       #spaceSelect
       id="mail-space-select"
       [value]="mail().space?.id ?? ''"
-      [disabled]="savingSpace()"
+      [disabled]="busy()"
       (change)="spaceChanged.emit(spaceSelect.value || null)"
     >
       <option value="">Без пространства</option>
       @for (space of spaces(); track space.id) {
-        <option [value]="spaceId(space.id)">{{ space.name }}</option>
+        <option [value]="space.id">{{ space.name }}</option>
       }
     </select>
-    @if (savingSpace()) {
+    @if (busy()) {
       <span role="status">Сохранение…</span>
-    }
-    @if (spaceError(); as error) {
-      <p role="alert">{{ error }}</p>
     }
   </div>
 
@@ -124,11 +131,14 @@
       }
     </div>
 
+    @if (replyError(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
     <form
       class="mail-view__reply-form"
       id="reply-form"
       [formGroup]="form"
-      (ngSubmit)="submit('sent')"
+      (ngSubmit)="submitReply()"
     >
       <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
       <input
@@ -140,9 +150,9 @@
         formControlName="body"
       />
       @if (form.controls.body.touched && form.controls.body.invalid) {
-        <p class="composer__error" role="alert">Напишите текст письма</p>
+        <p class="mail-view__error" role="alert">Напишите текст письма</p>
       }
-      <button type="submit" class="mail-view__submit-btn">
+      <button type="submit" class="mail-view__submit-btn" [disabled]="replySaving()">
         <lucide-icon [img]="icons.send" [size]="20" aria-hidden="true" />
         Отправить
       </button>

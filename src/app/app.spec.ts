@@ -1,24 +1,29 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { App } from './app';
+import { routes } from './app.routes';
 
-describe('App', () => {
-  beforeEach(async () => {
+describe('App routing', () => {
+  it('renders the mail page through RouterOutlet', async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
-  });
-
-  it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render the mail layout and header', async () => {
-    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/mail?folder=trash');
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('http://localhost:3000/emails').flush([]);
+    http.expectOne('http://localhost:3000/space').flush([]);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-mail-layout app-mail-header header')).not.toBeNull();
-    expect(compiled.querySelector('.logoH')?.textContent).toContain('Mail');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.sidebar__link--active')?.textContent).toContain(
+      'Корзина',
+    );
+    http.verify();
   });
 });

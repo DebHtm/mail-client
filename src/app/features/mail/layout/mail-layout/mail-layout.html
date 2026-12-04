@@ -1,89 +1,92 @@
 <div class="app-shell">
   <app-mail-header
-    [searchQuery]="store.searchQuery()"
-    (searchChanged)="store.setSearchQuery($event)"
+    [searchQuery]="mailStore.searchQuery()"
+    (searchChanged)="mailStore.setSearchQuery($event)"
   />
-  <div class="conteiner">
-    @if (store.loading()) {
-      <p>Loading....</p>
-    } @else if (store.error()) {
-      <h1>{{ store.error() }}</h1>
-    } @else {
-      <app-mail-sidebar
-        [workSpace]="store.spaces()"
-        [selectedFolder]="store.folder()"
-        [selectedSpace]="store.selectedSpace()"
-        [folderCounts]="store.folderCounts()"
-        (spaceFormRequested)="spaceFormOpen.update((open) => !open)"
-        (closed)="openComposer()"
-      />
-      @if (store.spacesError(); as error) {
-        <p role="alert">{{ error }}</p>
-      }
-      <div class="mail-workspace" #workspace
-        [class.mail-workspace--resizing]="resizingReader()"
-        [style.--reader-width]="readerWidth() + '%'">
+  <div class="mail-layout">
+    <app-mail-sidebar
+      [spaces]="spacesStore.spaces()"
+      [selectedFolder]="mailStore.folder()"
+      [selectedSpace]="mailStore.selectedSpace()"
+      [folderCounts]="mailStore.folderCounts()"
+      (spaceCreateRequested)="openSpaceDialog()"
+      (composeRequested)="openComposer()"
+    />
+
+    <div class="mail-workspace" #workspace>
       <div class="mail-workspace__list">
-      @if (!store.visibleMails().length) {
-        <p role="status">
-          {{
-            store.searchQuery().trim()
-              ? 'По вашему запросу ничего не найдено'
-              : 'Нет писем с выбранными фильтрами'
-          }}
-        </p>
-      }
-      <app-mail-list
-        [unreadMails]="store.groupedMails().unread"
-        [todayMails]="store.groupedMails().today"
-        [earlierMails]="store.groupedMails().earlier"
-        (mailSelected)="openMail($event)"
-      />
+        @if (spacesStore.error(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+        @if (mailStore.actionError(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+        @if (navigationError(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+        @if (mailStore.loading()) {
+          <p role="status">Загрузка писем…</p>
+        } @else if (mailStore.error(); as error) {
+          <p role="alert">{{ error }}</p>
+          <button type="button" (click)="mailStore.load()">Повторить</button>
+        } @else {
+          @if (!mailStore.visibleMails().length) {
+            <p role="status">
+              {{
+                mailStore.searchQuery().trim()
+                  ? 'По вашему запросу ничего не найдено'
+                  : 'Нет писем с выбранными фильтрами'
+              }}
+            </p>
+          }
+          <app-mail-list
+            [unreadMails]="mailStore.groupedMails().unread"
+            [todayMails]="mailStore.groupedMails().today"
+            [earlierMails]="mailStore.groupedMails().earlier"
+            (mailSelected)="openMail($event)"
+          />
+        }
       </div>
-      @if (store.selectedMail(); as mail) {
+      @if (mailStore.selectedMail(); as mail) {
         <div class="mail-workspace__reader">
-          <div class="mail-workspace__resize" role="separator" tabindex="0"
-            aria-label="Ширина открытого письма" aria-orientation="vertical"
-            [attr.aria-valuenow]="readerWidth()" aria-valuemin="25" aria-valuemax="75"
-            (pointerdown)="startReaderResize($event)"
-            (pointermove)="resizeReader($event, workspace)"
-            (pointerup)="stopReaderResize()"
-            (pointercancel)="stopReaderResize()"
-            (lostpointercapture)="stopReaderResize()"
-            (keydown)="resizeReaderByKey($event)"></div>
-        <app-mail-info #replyInfo
-          [mail]="mail"
-          [spaces]="store.spaces()"
-          [savingSpace]="store.assigningSpace()"
-          [spaceError]="store.assignmentError()"
-          (spaceChanged)="store.assignSpace(mail.id, $event)"
-          (folderChanged)="store.changeFolder(mail.id, $event)"
-          (leterCreated)="createReply($event, replyInfo)"
-          (mailReplyTo)="openMail($event)"
-          (deletLeter)="store.trashMail($event.id, $event.folder)"
-          (backLeter)="store.moveMail($event.id, $event.folder)"
-          (deleteMail)="store.deleteMail($event)"
-          (editRequested)="openComposer(mail)"
-        />
+          <div class="mail-workspace__resize" [appResizePane]="workspace"></div>
+          <app-mail-info
+            [mail]="mail"
+            [spaces]="spacesStore.spaces()"
+            [busy]="mailStore.isPending(mail.id)"
+            [replySaving]="replyingToId() !== null"
+            [replyError]="replyError()?.mailId === mail.id ? (replyError()?.message ?? null) : null"
+            [replySaved]="replyReceipt()"
+            (spaceChanged)="assignSpace(mail.id, $event)"
+            (folderChanged)="mailStore.changeFolder(mail.id, $event)"
+            (replyRequested)="sendReply($event)"
+            (originalRequested)="openOriginalMail($event)"
+            (trashRequested)="mailStore.trashMail($event)"
+            (restoreRequested)="mailStore.restoreMail($event)"
+            (deleteRequested)="mailStore.deleteMail($event)"
+            (editRequested)="openComposer(mail)"
+          />
         </div>
       }
-      </div>
-    }
+    </div>
   </div>
-  @if (spaceFormOpen()) {
-    <app-mail-space
-      (spaceCreated)="store.addSpace($event.name, $event.color)"
-      (cancelled)="spaceFormOpen.update((open) => !open)"
+
+  @if (spaceDialogOpen()) {
+    <app-space-create
+      [saving]="spacesStore.saving()"
+      [saveError]="spacesStore.saveError()"
+      (createRequested)="createSpace($event)"
+      (cancelled)="closeSpaceDialog()"
     />
   }
-  @if (writeMassage()) {
+  @if (composerOpen()) {
     <app-mail-composer
-      (closed)="closeComposer()"
       [draft]="editingDraft()"
       [saving]="composerSaving()"
       [saveError]="composerError()"
-      [workSpace]="store.spaces()"
-      (leterCreated)="createMail($event)"
+      [spaces]="spacesStore.spaces()"
+      (closed)="closeComposer()"
+      (saveRequested)="saveMail($event)"
     />
   }
 </div>

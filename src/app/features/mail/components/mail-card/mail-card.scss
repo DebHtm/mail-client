@@ -6,15 +6,13 @@
   min-width: 0;
 }
 
-.mail-list__item {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  list-style: none;
-  cursor: pointer;
-}
-
 .mail-card {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   align-items: flex-start;
   gap: t.$spacing-3;
@@ -29,7 +27,7 @@
   }
 }
 
-.mail-list__user {
+.mail-card__avatar {
   display: block;
   width: controls.$avatar-lg;
   height: controls.$avatar-lg;
@@ -68,6 +66,7 @@
 
 .mail-card__subject,
 .mail-card__preview {
+  display: block;
   margin: 0;
   font-size: t.$font-size-lg;
   font-weight: t.$font-weight-regular;
@@ -92,7 +91,7 @@
     padding: t.$spacing-4 t.$spacing-2;
   }
 
-  .mail-list__user {
+  .mail-card__avatar {
     width: controls.$avatar-md;
     height: controls.$avatar-md;
   }
