@@ -1,5 +1,9 @@
 # Mail Client
 
+Стартовый backend на NestJS находится в `server/`.
+Инструкции запуска и подробный разбор — в [server/README.md](server/README.md).
+Пока frontend работает с JSON Server; NestJS предоставляет `/health`.
+
 Учебный почтовый клиент на Angular 21, Signals, Reactive Forms и SCSS.
 JSON Server используется как временный API. Запись письма в «Отправленные» пока
 не доставляет его на реальные email-адреса.
