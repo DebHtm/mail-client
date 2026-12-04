@@ -20,6 +20,10 @@ export class MailApi {
     return this.http.post<Mail>(this.apiUrl, mail);
   }
 
+  updateDraft(id: string, changes: Partial<Omit<Mail, 'id'>>): Observable<Mail> {
+    return this.http.patch<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`, changes);
+  }
+
   fetchMail(id: string): Observable<Mail> {
     return this.http.get<Mail>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }

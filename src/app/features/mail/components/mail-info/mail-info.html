@@ -38,12 +38,17 @@
           >
             Восстановить
           </button>
+          <button type="button" class="mail-view__action-btn" (click)="deleteMail.emit(mail().id)">
+            Удалить полностью
+          </button>
+        }
+        @if (mail().folder === 'drafts') {
           <button
             type="button"
             class="mail-view__action-btn"
-            (click)="deleteMail.emit(mail().id)"
+            (click)="editRequested.emit()"
           >
-            Удалить полностью
+            Редактировать
           </button>
         }
       </div>
@@ -70,6 +75,7 @@
       />
       <div class="mail-view__sender-info">
         <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
+
         <span class="mail-view__meta"
           >кому: {{ mail().recipient }} · {{ mail().space?.label ?? 'Без пространства' }}</span
         >

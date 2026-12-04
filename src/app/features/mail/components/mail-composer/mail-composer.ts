@@ -1,6 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, OnChanges, SimpleChanges } from '@angular/core';
 import { Clock, FileText, Link, LucideAngularModule, Paperclip } from 'lucide-angular';
-import { MailFolder, Space } from '../../models/mail';
+import { Mail, MailFolder, Space } from '../../models/mail';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
 
@@ -10,7 +10,10 @@ import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
   templateUrl: './mail-composer.html',
   styleUrl: './mail-composer.scss',
 })
-export class MailComposer {
+export class MailComposer implements OnChanges {
+  readonly draft = input<Mail | null>(null);
+  readonly saving = input(false);
+  readonly saveError = input<string | null>(null);
   protected readonly icons = { paperclip: Paperclip, link: Link, clock: Clock, file: FileText };
   readonly closed = output<void>();
   readonly workSpace = input.required<Space[]>();
@@ -40,7 +43,19 @@ export class MailComposer {
     }),
   });
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['draft']) return;
+    const draft = this.draft();
+    this.form.reset({
+      recipient: draft?.recipient ?? '',
+      subject: draft?.subject ?? '',
+      body: draft?.body.join('\n\n') ?? '',
+      spaceId: draft?.space?.id ?? '',
+    });
+  }
+
   submit(folder: MailFolder): void {
+    if (this.saving()) return;
     if (folder === 'sent' && this.form.invalid) {
       this.form.markAllAsTouched();
       return;

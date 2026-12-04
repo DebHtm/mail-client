@@ -23,6 +23,7 @@ export class MailInfo {
   readonly spaceChanged = output<string | null>();
   readonly folderChanged = output<MailFolder>();
   readonly mailReplyTo = output<string>();
+  readonly editRequested = output<void>();
   readonly leterCreated = output<{
     recipient: string;
     subject: string;

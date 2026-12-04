@@ -15,7 +15,7 @@
         [selectedSpace]="store.selectedSpace()"
         [folderCounts]="store.folderCounts()"
         (spaceFormRequested)="spaceFormOpen.update((open) => !open)"
-        (closed)="sendMassage.update((open) => !open)"
+        (closed)="openComposer()"
       />
       @if (store.spacesError(); as error) {
         <p role="alert">{{ error }}</p>
@@ -63,6 +63,7 @@
           (deletLeter)="store.trashMail($event.id, $event.folder)"
           (backLeter)="store.moveMail($event.id, $event.folder)"
           (deleteMail)="store.deleteMail($event)"
+          (editRequested)="openComposer(mail)"
         />
         </div>
       }
@@ -75,9 +76,12 @@
       (cancelled)="spaceFormOpen.update((open) => !open)"
     />
   }
-  @if (sendMassage()) {
+  @if (writeMassage()) {
     <app-mail-composer
-      (closed)="sendMassage.update((open) => !open)"
+      (closed)="closeComposer()"
+      [draft]="editingDraft()"
+      [saving]="composerSaving()"
+      [saveError]="composerError()"
       [workSpace]="store.spaces()"
       (leterCreated)="createMail($event)"
     />

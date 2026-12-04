@@ -1,12 +1,15 @@
 <section class="composer" role="dialog" aria-modal="true" aria-labelledby="composer-title"
   appModalKeyboard (modalConfirm)="submit('sent')" (modalDismiss)="closed.emit()">
   <header class="composer__header">
-    <h2 id="composer-title">Новое письмо</h2>
+    <h2 id="composer-title">{{ draft() ? 'Редактирование черновика' : 'Новое письмо' }}</h2>
     <p>Черновик письма</p>
-    <button class="composer__close" type="button" aria-label="Закрыть" (click)="closed.emit()">
+    <button class="composer__close" type="button" aria-label="Закрыть" [disabled]="saving()" (click)="closed.emit()">
       ×
     </button>
   </header>
+  @if (saveError(); as error) {
+    <p class="composer__error" role="alert">{{ error }}</p>
+  }
   <form id="composer-form" [formGroup]="form" (ngSubmit)="submit('sent')">
     <div class="composer__body">
       <div class="composer__row">
@@ -93,11 +96,11 @@
       </button>
     </div>
     <div class="composer__actions">
-      <button class="composer__cancel" type="button" (click)="submit('drafts')">
+      <button class="composer__cancel" type="button" [disabled]="saving()" (click)="submit('drafts')">
         Черновик
       </button>
-      <button class="composer__cancel" type="button" (click)="closed.emit()">Отмена</button>
-      <button class="composer__send" type="submit" form="composer-form" >Отправить</button>
+      <button class="composer__cancel" type="button" [disabled]="saving()" (click)="closed.emit()">Отмена</button>
+      <button class="composer__send" type="submit" form="composer-form" [disabled]="saving()">{{ saving() ? 'Сохранение…' : 'Отправить' }}</button>
     </div>
   </footer>
 </section>

@@ -7,7 +7,7 @@ import { MailStore } from '../../data-access/mail-store';
 import { MailSpace } from '../../components/mail-space/mail-space';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MailColor, MailFolder, MailSpace as MailSpaceData } from '../../models/mail';
+import { Mail, MailColor, MailFolder, MailSpace as MailSpaceData } from '../../models/mail';
 import { MailComposer } from '../../components/mail-composer/mail-composer';
 
 @Component({
@@ -22,7 +22,25 @@ export class MailLayout implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly spaceFormOpen = signal(false);
-  protected readonly sendMassage = signal(false);
+  protected readonly writeMassage = signal(false);
+  protected readonly editingDraft = signal<Mail | null>(null);
+  protected readonly composerSaving = signal(false);
+  protected readonly composerError = signal<string | null>(null);
+
+  protected openComposer(draft?: Mail): void {
+    if (this.composerSaving()) return;
+    if (draft && draft.folder !== 'drafts') return;
+    this.editingDraft.set(draft ?? null);
+    this.composerError.set(null);
+    this.writeMassage.set(true);
+  }
+
+  protected closeComposer(): void {
+    if (this.composerSaving()) return;
+    this.writeMassage.set(false);
+    this.editingDraft.set(null);
+    this.composerError.set(null);
+  }
   protected readonly readerWidth = signal(55);
   protected readonly resizingReader = signal(false);
 
@@ -114,9 +132,36 @@ export class MailLayout implements OnInit {
   spaceId: string;
   folder: MailFolder;
 }): void {
+  if (this.composerSaving()) return;
+  this.composerSaving.set(true);
+  this.composerError.set(null);
+  const onSuccess = () => {
+    this.composerSaving.set(false);
+    this.closeComposer();
+  };
+  const onError = () => {
+    this.composerSaving.set(false);
+    this.composerError.set('Не удалось сохранить письмо. Попробуйте ещё раз.');
+  };
   const space = this.store.spaces().find(
     space => String(space.id) === values.spaceId,
   );
+
+  const draft = this.editingDraft();
+  if (draft) {
+    this.store.updateDraft(draft.id, {
+      recipient: values.recipient,
+      subject: values.subject,
+      body: values.body.split('\n\n'),
+      folder: values.folder,
+      space: space ? { id: String(space.id), label: space.name, color: space.color } : null,
+      preview: values.body.slice(0, 120),
+      summary: '',
+      quickReplies: [],
+      ...(values.folder === 'sent' ? { createdAt: new Date().toISOString() } : {}),
+    }, onSuccess, onError);
+    return;
+  }
 
   this.store.addMail({
     recipient: values.recipient,
@@ -140,9 +185,8 @@ export class MailLayout implements OnInit {
     quickReplies: [],
     createdAt: new Date().toISOString(),
   },
-    () => {
-    this.sendMassage.set(false);
-  },
+    onSuccess,
+    onError,
 );
 }
 }

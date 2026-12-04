@@ -274,7 +274,7 @@
       "previousFolder": null
     },
     {
-      "recipient": "asfas@gmail.com",
+      "recipient": "asfaaaaaaaaaaaaaas@gmail.com",
       "subject": "asdadasdad",
       "body": [
         "asdasdasdasd"
@@ -699,6 +699,54 @@
       "createdAt": "2026-12-03T19:02:32.870Z",
       "id": "q2r9KEk",
       "previousFolder": null
+    },
+    {
+      "recipient": "me@my-mail.dev",
+      "subject": "Ответ на: asdadasdad",
+      "body": [
+        "sdddddddd"
+      ],
+      "folder": "sent",
+      "space": null,
+      "inReplyToId": "i0w_9CQ",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "sdddddddd",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-04T13:11:39.403Z",
+      "id": "9Nz3MSH"
+    },
+    {
+      "recipient": "me@my-mail.dev",
+      "subject": "Ответ на: asdadasdad",
+      "body": [
+        "dddddddd"
+      ],
+      "folder": "sent",
+      "space": null,
+      "inReplyToId": "i0w_9CQ",
+      "sender": {
+        "name": "Вы",
+        "email": "me@my-mail.dev",
+        "initials": "ВЫ",
+        "avatarUrl": null,
+        "avatarTheme": "purple"
+      },
+      "isRead": true,
+      "needsReply": false,
+      "preview": "dddddddd",
+      "summary": "",
+      "quickReplies": [],
+      "createdAt": "2026-12-04T13:11:44.368Z",
+      "id": "Au_B_1b"
     }
   ],
   "space": [

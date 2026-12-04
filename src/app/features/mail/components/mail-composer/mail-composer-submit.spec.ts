@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MailComposer } from './mail-composer';
+import type { Mail } from '../../models/mail';
 
 describe('MailComposer submission', () => {
   async function setup() {
@@ -36,5 +37,35 @@ describe('MailComposer submission', () => {
     fixture.detectChanges();
     expect(emitted).toBe(false);
     expect(fixture.nativeElement.querySelectorAll('.composer__error').length).toBe(3);
+  });
+
+  it('prefills a draft and resets fields when switched to a new letter', async () => {
+    const fixture = await setup();
+    const draft: Mail = {
+      id: 'draft-1', folder: 'drafts', recipient: 'anna@example.com', subject: 'Draft',
+      body: ['First', 'Second'], space: { id: 'work', label: 'Work', color: 'purple' },
+      sender: { name: 'Me', email: 'me@example.com', initials: 'M', avatarUrl: null, avatarTheme: 'purple' },
+      isRead: true, needsReply: false, preview: '', summary: '', quickReplies: [], createdAt: '2026-12-04T10:00:00Z',
+    };
+    fixture.componentRef.setInput('draft', draft);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.getRawValue()).toEqual({
+      recipient: draft.recipient, subject: draft.subject, body: 'First\n\nSecond', spaceId: 'work',
+    });
+    fixture.componentInstance.form.controls.body.setValue('Changed');
+    expect(draft.body).toEqual(['First', 'Second']);
+    fixture.componentRef.setInput('draft', null);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.getRawValue()).toEqual({ recipient: '', subject: '', body: '', spaceId: '' });
+  });
+
+  it('does not submit again while saving', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('saving', true);
+    fixture.detectChanges();
+    let emitted = false;
+    fixture.componentInstance.leterCreated.subscribe(() => emitted = true);
+    fixture.componentInstance.submit('drafts');
+    expect(emitted).toBe(false);
   });
 });

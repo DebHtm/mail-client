@@ -258,7 +258,17 @@ export class MailStore {
     });
   }
 
-  addMail(mail: Omit<Mail, 'id'>, onSuccess: () => void): void {
+  updateDraft(id: string, changes: Partial<Omit<Mail, 'id'>>, onSuccess: () => void, onError: () => void): void {
+    this.api.updateDraft(id, changes).subscribe({
+      next: updatedMail => {
+        this.mailsState.update(mails => mails.map(mail => mail.id === id ? updatedMail : mail));
+        onSuccess();
+      },
+      error: () => onError(),
+    });
+  }
+
+  addMail(mail: Omit<Mail, 'id'>, onSuccess: () => void, onError?: () => void): void {
     this.api.addMail(mail).subscribe({
       next: (createdMail) => {
         this.mailsState.update((mails) => [...mails, createdMail]);
@@ -266,6 +276,7 @@ export class MailStore {
       },
       error: (error) => {
         console.error('Не удалось сохранить письмо', error);
+        onError?.();
       },
     });
   }
