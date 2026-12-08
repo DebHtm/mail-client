@@ -24,6 +24,7 @@ export class MailStore {
   private readonly pendingIdsState = signal<readonly string[]>([]);
   private readonly actionErrorState = signal<string | null>(null);
   private loaded = false;
+  private creationsDuringLoad: Set<string> | null = null;
 
   readonly mails = this.mailsState.asReadonly();
   readonly folder = this.folderState.asReadonly();
@@ -68,15 +69,23 @@ export class MailStore {
 
   async load(): Promise<void> {
     if (this.loadingState() || this.loaded) return;
+    const createdIds = new Set<string>();
+    this.creationsDuringLoad = createdIds;
     this.loadingState.set(true);
     this.errorState.set(null);
     try {
-      this.mailsState.set(await this.request(this.api.fetchMails()));
+      const fetched = await this.request(this.api.fetchMails());
+      const fetchedIds = new Set(fetched.map((mail) => mail.id));
+      const missingCreations = this.mailsState().filter(
+        (mail) => createdIds.has(mail.id) && !fetchedIds.has(mail.id),
+      );
+      this.mailsState.set([...fetched, ...missingCreations]);
       this.loaded = true;
       await this.markSelectedAsRead();
     } catch {
       if (!this.destroyRef.destroyed) this.errorState.set('Не удалось загрузить письма');
     } finally {
+      this.creationsDuringLoad = null;
       this.loadingState.set(false);
     }
   }
@@ -84,7 +93,10 @@ export class MailStore {
   async createMail(mail: NewMail): Promise<SaveResult<Mail>> {
     try {
       const created = await this.request(this.api.createMail(mail));
-      this.mailsState.update((mails) => [...mails, created]);
+      this.creationsDuringLoad?.add(created.id);
+      this.mailsState.update((mails) =>
+        mails.some((mail) => mail.id === created.id) ? mails : [...mails, created],
+      );
       return { ok: true, value: created };
     } catch {
       return { ok: false, error: 'Не удалось сохранить письмо. Попробуйте ещё раз.' };

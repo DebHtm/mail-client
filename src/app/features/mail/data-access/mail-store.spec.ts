@@ -39,6 +39,58 @@ describe('MailStore', () => {
     expect(store.selectedMail()?.isRead).toBe(true);
   });
 
+  it('keeps a confirmed creation when the initial list arrives without it', async () => {
+    const created = makeMail({ id: 'new-draft', folder: 'drafts' });
+    const { id, ...draft } = created;
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createMail(draft);
+    http.expectOne({ method: 'POST', url }).flush(toMailDto(created));
+    expect((await saving).ok).toBe(true);
+
+    listRequest.flush([toMailDto(makeMail())]);
+    await loading;
+
+    expect(store.mails().map((mail) => mail.id)).toEqual(['mail-1', id]);
+  });
+
+  it('keeps one copy when the initial list includes a creation before its POST response', async () => {
+    const created = makeMail({ id: 'new-draft', folder: 'drafts' });
+    const { id, ...draft } = created;
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createMail(draft);
+    const createRequest = http.expectOne({ method: 'POST', url });
+
+    listRequest.flush([toMailDto(makeMail()), toMailDto(created)]);
+    await loading;
+    createRequest.flush(toMailDto(created));
+    expect((await saving).ok).toBe(true);
+
+    expect(store.mails().map((mail) => mail.id)).toEqual(['mail-1', id]);
+  });
+
+  it('keeps a confirmed creation after a failed initial load and a retry', async () => {
+    const created = makeMail({ id: 'new-draft', folder: 'drafts' });
+    const { id, ...draft } = created;
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createMail(draft);
+    http.expectOne({ method: 'POST', url }).flush(toMailDto(created));
+    expect((await saving).ok).toBe(true);
+
+    listRequest.flush('failed', { status: 500, statusText: 'Error' });
+    await loading;
+    expect(store.error()).toBeTruthy();
+    expect(store.mails().map((mail) => mail.id)).toEqual([id]);
+
+    const retry = store.load();
+    http.expectOne({ method: 'GET', url }).flush([toMailDto(makeMail()), toMailDto(created)]);
+    await retry;
+    expect(store.error()).toBeNull();
+    expect(store.mails().map((mail) => mail.id)).toEqual(['mail-1', id]);
+  });
+
   it('moves to trash and restores the previous folder with one PATCH per action', async () => {
     await load();
     const trash = store.trashMail('draft');
