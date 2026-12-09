@@ -7,6 +7,7 @@ export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService<AppEnvironment, true>);
   app.enableCors({
     origin: [config.get('CORS_ORIGIN', { infer: true })],
+    credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

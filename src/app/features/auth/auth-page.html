@@ -1,0 +1,83 @@
+<main class="auth-shell">
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <img class="auth-logo" src="images/logo.png" alt="" />
+    <h1 id="auth-title">{{ registering() ? 'Создать аккаунт' : 'Войти в почту' }}</h1>
+
+    @if (session.restoreFailed()) {
+      <div class="notice" role="alert">
+        Не удалось проверить текущий сеанс.
+        <button
+          type="button"
+          class="text-button"
+          (click)="retrySession()"
+          [disabled]="submitting()"
+        >
+          Повторить
+        </button>
+      </div>
+    }
+
+    @if (registered()) {
+      <p class="notice" role="status">Аккаунт создан. Войдите с новым паролем.</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="auth-email">Email</label>
+      <input
+        id="auth-email"
+        type="email"
+        autocomplete="username"
+        formControlName="email"
+        [readOnly]="submitting()"
+        [attr.aria-invalid]="
+          form.controls.email.touched && form.controls.email.invalid ? true : null
+        "
+        [attr.aria-describedby]="
+          form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
+        "
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="error" id="email-error">Укажите корректный email.</p>
+      }
+
+      <label for="auth-password">Пароль</label>
+      <input
+        id="auth-password"
+        type="password"
+        [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
+        formControlName="password"
+        [readOnly]="submitting()"
+        [attr.aria-invalid]="
+          form.controls.password.touched && form.controls.password.invalid ? true : null
+        "
+        [attr.aria-describedby]="
+          registering() || (form.controls.password.touched && form.controls.password.invalid)
+            ? 'password-hint'
+            : null
+        "
+      />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="error" id="password-hint">Введите пароль от 15 до 128 символов.</p>
+      } @else if (registering()) {
+        <p class="hint" id="password-hint">От 15 до 128 символов.</p>
+      }
+
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <button class="submit-button" type="submit" [disabled]="submitting() || session.restoring()">
+        {{ submitting() ? 'Подождите…' : registering() ? 'Создать аккаунт' : 'Войти' }}
+      </button>
+    </form>
+
+    <button
+      class="text-button switch-mode"
+      type="button"
+      (click)="switchMode()"
+      [disabled]="submitting()"
+    >
+      {{ registering() ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт' }}
+    </button>
+  </section>
+</main>

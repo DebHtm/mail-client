@@ -30,7 +30,10 @@
       aria-hidden="true"
     />
   </div>
-  <a href="/" class="user">
-    <img src="images/user.png" alt="userLogo" />
-  </a>
+  <div class="user">
+    <span class="user-email" [title]="email()">{{ email() }}</span>
+    <button type="button" class="logout" [disabled]="loggingOut()" (click)="logoutRequested.emit()">
+      {{ loggingOut() ? 'Выходим…' : 'Выйти' }}
+    </button>
+  </div>
 </header>

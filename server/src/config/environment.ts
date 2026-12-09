@@ -2,6 +2,7 @@ export interface AppEnvironment {
   PORT: number;
   CORS_ORIGIN: string;
   NODE_ENV: 'development' | 'test' | 'production';
+  DATABASE_URL?: string;
 }
 
 export function validateEnvironment(
@@ -54,5 +55,25 @@ export function validateEnvironment(
     PORT: port,
     CORS_ORIGIN: origin.origin,
     NODE_ENV: nodeEnv,
+    DATABASE_URL: parseDatabaseUrl(values.DATABASE_URL),
   };
+}
+
+function parseDatabaseUrl(value: unknown): string | undefined {
+  if (value === undefined || (typeof value === 'string' && !value.trim())) {
+    return undefined;
+  }
+
+  const url = typeof value === 'string' ? URL.parse(value.trim()) : null;
+  if (
+    !url ||
+    !['postgres:', 'postgresql:'].includes(url.protocol) ||
+    !url.hostname ||
+    url.pathname.length < 2
+  ) {
+    throw new Error(
+      'DATABASE_URL must be a PostgreSQL URL with a database name',
+    );
+  }
+  return url.href;
 }

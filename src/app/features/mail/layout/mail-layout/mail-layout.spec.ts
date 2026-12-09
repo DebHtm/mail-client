@@ -8,6 +8,7 @@ import { MailLayout } from './mail-layout';
 import { MailComposer } from '../../components/mail-composer/mail-composer';
 import { MailInfo } from '../../components/mail-info/mail-info';
 import { MailStore } from '../../data-access/mail-store';
+import { CURRENT_MAIL_USER } from '../../data-access/current-user';
 import { toMailDto } from '../../data-access/mail-dto';
 import { makeMail, TEST_SPACE } from '../../testing/mail-fixtures';
 import type { Mail } from '../../models/mail';
@@ -21,6 +22,7 @@ describe('MailLayout workflows', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: CURRENT_MAIL_USER, useValue: makeMail().sender },
         {
           provide: ActivatedRoute,
           useValue: {

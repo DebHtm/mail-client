@@ -36,7 +36,12 @@ describe('HTTP application (e2e)', () => {
       controllers: [ValidationProbeController],
     })
       .overrideProvider(ConfigService)
-      .useValue(new ConfigService(validateEnvironment({ NODE_ENV: 'test' })))
+      .useValue(
+        new ConfigService({
+          ...validateEnvironment({ NODE_ENV: 'test' }),
+          DATABASE_URL: '',
+        }),
+      )
       .compile();
 
     app = moduleFixture.createNestApplication();

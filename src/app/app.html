@@ -1,1 +1,4 @@
+@if (session.restoring()) {
+  <p class="session-status" role="status">Проверяем сеанс…</p>
+}
 <router-outlet />

@@ -12,6 +12,7 @@ describe('MailHeader', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(MailHeader);
+    fixture.componentRef.setInput('email', 'alex@example.com');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

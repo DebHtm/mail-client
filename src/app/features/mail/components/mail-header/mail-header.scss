@@ -9,6 +9,8 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: t.$spacing-3;
 }
 
 .logoblock {
@@ -28,11 +30,38 @@ header {
   font-weight: t.$font-weight-bold;
 }
 
-.user img {
-  display: block;
-  width: controls.$avatar-sm;
-  height: controls.$avatar-sm;
-  object-fit: contain;
+.user {
+  display: flex;
+  align-items: center;
+  gap: t.$spacing-3;
+  min-width: 0;
+}
+
+.user-email {
+  overflow: hidden;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout {
+  min-height: controls.$button-height-sm;
+  padding: t.$spacing-1 t.$spacing-3;
+  color: t.$primary;
+  background: t.$surface;
+  border: 1px solid t.$border-strong;
+  border-radius: t.$radius-sm;
+  cursor: pointer;
+}
+
+.logout:focus-visible {
+  outline: 2px solid t.$primary;
+  outline-offset: 2px;
+}
+
+.logout:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .input-wrapper {
@@ -42,7 +71,9 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 600px;
+  flex: 1 1 15rem;
+  max-width: 600px;
+  min-width: 0;
   padding-left: t.$spacing-2;
   padding-right: t.$spacing-2;
 }
@@ -65,6 +96,8 @@ header {
   padding: 0;
   margin: 0;
   background: none;
+  min-width: 0;
+  width: 100%;
 }
 
 .input:focus {

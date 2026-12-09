@@ -1,8 +1,14 @@
 <div class="app-shell">
   <app-mail-header
     [searchQuery]="mailStore.searchQuery()"
+    [email]="currentUser.email"
+    [loggingOut]="loggingOut()"
     (searchChanged)="mailStore.setSearchQuery($event)"
+    (logoutRequested)="logout()"
   />
+  @if (logoutError(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
   <div class="mail-layout">
     <app-mail-sidebar
       [spaces]="spacesStore.spaces()"

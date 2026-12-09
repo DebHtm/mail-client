@@ -1,0 +1,92 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { mailDestination } from './auth-navigation';
+import { AuthSession } from './auth-session';
+
+@Component({
+  selector: 'app-auth-page',
+  imports: [ReactiveFormsModule],
+  templateUrl: './auth-page.html',
+  styleUrl: './auth-page.scss',
+})
+export class AuthPage {
+  protected readonly session = inject(AuthSession);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly registering = signal(false);
+  protected readonly submitting = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly registered = signal(false);
+  protected readonly form = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.maxLength(254)],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(15), Validators.maxLength(128)],
+    }),
+  });
+
+  protected switchMode(): void {
+    this.registering.update((value) => !value);
+    this.registered.set(false);
+    this.error.set(null);
+    this.form.controls.password.reset();
+  }
+
+  protected async retrySession(): Promise<void> {
+    if (await this.session.retryRestore()) await this.openMail();
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.submitting() || this.session.restoring()) return;
+    const email = this.form.controls.email;
+    email.setValue(email.value.trim());
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+    this.registered.set(false);
+    const credentials = this.form.getRawValue();
+    try {
+      if (this.registering()) {
+        await this.session.register(credentials);
+        this.registering.set(false);
+        this.form.controls.password.reset();
+        this.registered.set(true);
+      } else {
+        await this.session.login(credentials);
+        await this.openMail();
+      }
+    } catch (error) {
+      this.error.set(this.errorMessage(error));
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  private openMail(): Promise<boolean> {
+    return this.router.navigateByUrl(
+      mailDestination(this.route.snapshot.queryParamMap.get('returnUrl')),
+      {
+        replaceUrl: true,
+      },
+    );
+  }
+
+  private errorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) return 'Неверный email или пароль.';
+      if (error.status === 409) return 'Аккаунт с таким email уже существует.';
+      if (error.status === 400) return 'Проверьте email и пароль.';
+    }
+    return 'Не удалось связаться с сервером. Попробуйте ещё раз.';
+  }
+}

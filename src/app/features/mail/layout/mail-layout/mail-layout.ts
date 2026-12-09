@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthSession } from '../../../auth/auth-session';
 import { MailHeader } from '../../components/mail-header/mail-header';
 import { MailSidebar } from '../../components/mail-sidebar/mail-sidebar';
 import { MailList } from '../../components/mail-list/mail-list';
@@ -26,7 +27,8 @@ import { ResizePane } from '../../../../shared/directives/resize-pane';
 export class MailLayout implements OnInit {
   protected readonly mailStore = inject(MailStore);
   protected readonly spacesStore = inject(SpacesStore);
-  private readonly currentUser = inject(CURRENT_MAIL_USER);
+  protected readonly currentUser = inject(CURRENT_MAIL_USER);
+  private readonly session = inject(AuthSession);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,6 +42,8 @@ export class MailLayout implements OnInit {
   protected readonly replyError = signal<{ mailId: string; message: string } | null>(null);
   protected readonly replyReceipt = signal<ReplyReceipt | null>(null);
   protected readonly navigationError = signal<string | null>(null);
+  protected readonly loggingOut = signal(false);
+  protected readonly logoutError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -51,6 +55,20 @@ export class MailLayout implements OnInit {
     });
     void this.mailStore.load();
     void this.spacesStore.load();
+  }
+
+  protected async logout(): Promise<void> {
+    if (this.loggingOut()) return;
+    this.loggingOut.set(true);
+    this.logoutError.set(null);
+    try {
+      await this.session.logout();
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    } catch {
+      this.logoutError.set('Не удалось выйти из аккаунта. Попробуйте ещё раз.');
+    } finally {
+      this.loggingOut.set(false);
+    }
   }
 
   protected openComposer(draft?: Mail): void {

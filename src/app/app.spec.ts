@@ -2,28 +2,129 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App routing', () => {
-  it('renders the mail page through RouterOutlet', async () => {
+  const authUrl = 'http://localhost:3001/auth';
+  const profile = { id: 'user-1', email: 'alex@example.com', createdAt: '2026-12-09T10:00:00Z' };
+
+  async function setup() {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/mail?folder=trash');
+    return {
+      fixture,
+      root: fixture.nativeElement as HTMLElement,
+      router: TestBed.inject(Router),
+      http: TestBed.inject(HttpTestingController),
+    };
+  }
+
+  function submitCredentials(root: HTMLElement, email: string, password: string): void {
+    for (const [id, value] of [
+      ['auth-email', email],
+      ['auth-password', password],
+    ]) {
+      const input = root.querySelector<HTMLInputElement>(`#${id}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    root
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  it('restores the session before opening a direct mail URL', async () => {
+    const { fixture, root, router, http } = await setup();
+    const navigation = router.navigateByUrl('/mail?folder=trash');
+    const session = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+    expect(session.request.withCredentials).toBe(true);
+    http.expectNone('http://localhost:3000/emails');
+    session.flush(profile);
+    await navigation;
     fixture.detectChanges();
-    const http = TestBed.inject(HttpTestingController);
     http.expectOne('http://localhost:3000/emails').flush([]);
     http.expectOne('http://localhost:3000/space').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.sidebar__link--active')?.textContent).toContain(
-      'Корзина',
-    );
+    expect(root.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
+    expect(root.querySelector('.user-email')?.textContent).toBe(profile.email);
+    expect(root.querySelector('.sidebar__link--active')?.textContent).toContain('Корзина');
+    http.verify();
+  });
+
+  it('registers, returns to the requested mail URL after login, and leaves mail on logout', async () => {
+    const { fixture, root, router, http } = await setup();
+    const returnUrl = '/mail/mail-1?folder=trash';
+    const navigation = router.navigateByUrl(returnUrl);
+    const restore = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+    restore.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await navigation;
+    fixture.detectChanges();
+
+    expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(returnUrl);
+    expect(root.querySelector('app-mail-layout')).toBeNull();
+    http.expectNone('http://localhost:3000/emails');
+    root.querySelector<HTMLButtonElement>('.switch-mode')!.click();
+    fixture.detectChanges();
+
+    const password = 'a valid test passphrase';
+    submitCredentials(root, profile.email, password);
+    const registration = http.expectOne({ method: 'POST', url: `${authUrl}/register` });
+    expect(registration.request.body).toEqual({ email: profile.email, password });
+    registration.flush(profile, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('p[role="status"]')?.textContent).toContain('Аккаунт создан');
+    expect(root.querySelector<HTMLInputElement>('#auth-password')?.value).toBe('');
+
+    submitCredentials(root, profile.email, password);
+    const login = http.expectOne({ method: 'POST', url: `${authUrl}/login` });
+    expect(login.request.withCredentials).toBe(true);
+    login.flush(profile);
+    const emails = await vi.waitFor(() => {
+      fixture.detectChanges();
+      return http.expectOne('http://localhost:3000/emails');
+    });
+    emails.flush([]);
+    http.expectOne('http://localhost:3000/space').flush([]);
+    await fixture.whenStable();
+    expect(router.url).toBe(returnUrl);
+    expect(root.querySelector('.user-email')?.textContent).toBe(profile.email);
+
+    root.querySelector<HTMLButtonElement>('.logout')!.click();
+    const logout = http.expectOne({ method: 'POST', url: `${authUrl}/logout` });
+    expect(logout.request.withCredentials).toBe(true);
+    logout.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/login');
+    expect(root.querySelector('app-mail-layout')).toBeNull();
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+    http.verify();
+  });
+
+  it('allows retrying a failed session check without opening mail', async () => {
+    const { fixture, root, router, http } = await setup();
+    const navigation = router.navigateByUrl('/mail');
+    const restore = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+    restore.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await navigation;
+    fixture.detectChanges();
+
+    expect(root.querySelector('app-mail-layout')).toBeNull();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Не удалось проверить');
+    root.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    http.expectOne(`${authUrl}/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
     http.verify();
   });
 });

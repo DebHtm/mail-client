@@ -7,6 +7,7 @@ import type { AppEnvironment } from './config/environment';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
   configureApp(app);
   const config = app.get(ConfigService<AppEnvironment, true>);
   const port = config.get('PORT', { infer: true });

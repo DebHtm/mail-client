@@ -39,4 +39,19 @@ describe('Environment configuration', () => {
       'NODE_ENV',
     );
   });
+
+  it('accepts a PostgreSQL URL for a named database', () => {
+    const url = 'postgresql://mail_client@127.0.0.1:5432/mail_client';
+    expect(validateEnvironment({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+  });
+
+  it.each([
+    'invalid',
+    'https://localhost/mail_client',
+    'postgresql://localhost',
+  ])('rejects invalid database URL %s', (url) => {
+    expect(() => validateEnvironment({ DATABASE_URL: url })).toThrow(
+      'DATABASE_URL',
+    );
+  });
 });
