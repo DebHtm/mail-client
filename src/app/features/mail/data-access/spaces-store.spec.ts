@@ -31,6 +31,58 @@ describe('SpacesStore', () => {
     expect(store.saving()).toBe(false);
   });
 
+  it('keeps a confirmed space when the initial list arrives without it', async () => {
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createSpace({ name: 'Study', color: 'teal' });
+    http.expectOne({ method: 'POST', url }).flush({ id: 124, name: 'Study', color: 'teal' });
+    expect((await saving).ok).toBe(true);
+
+    listRequest.flush([{ id: 123, name: 'Work', color: 'purple' }]);
+    await loading;
+
+    expect(store.spaces().map((space) => space.id)).toEqual(['123', '124']);
+  });
+
+  it('keeps one copy when the initial list includes a space before its POST response', async () => {
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createSpace({ name: 'Study', color: 'teal' });
+    const createRequest = http.expectOne({ method: 'POST', url });
+
+    listRequest.flush([
+      { id: 123, name: 'Work', color: 'purple' },
+      { id: '124', name: 'Study', color: 'teal' },
+    ]);
+    await loading;
+    createRequest.flush({ id: 124, name: 'Study', color: 'teal' });
+    expect((await saving).ok).toBe(true);
+
+    expect(store.spaces().map((space) => space.id)).toEqual(['123', '124']);
+  });
+
+  it('keeps a confirmed space after a failed initial load and a retry', async () => {
+    const created = { id: 124, name: 'Study', color: 'teal' };
+    const loading = store.load();
+    const listRequest = http.expectOne({ method: 'GET', url });
+    const saving = store.createSpace({ name: 'Study', color: 'teal' });
+    http.expectOne({ method: 'POST', url }).flush(created);
+    expect((await saving).ok).toBe(true);
+
+    listRequest.flush('failed', { status: 500, statusText: 'Error' });
+    await loading;
+    expect(store.error()).toBeTruthy();
+    expect(store.spaces().map((space) => space.id)).toEqual(['124']);
+
+    const retry = store.load();
+    http
+      .expectOne({ method: 'GET', url })
+      .flush([{ id: 123, name: 'Work', color: 'purple' }, created]);
+    await retry;
+    expect(store.error()).toBeNull();
+    expect(store.spaces().map((space) => space.id)).toEqual(['123', '124']);
+  });
+
   it('keeps existing spaces after an error and exposes a retryable error', async () => {
     const saving = store.createSpace({ name: 'Study', color: 'teal' });
     expect((await store.createSpace({ name: 'Duplicate', color: 'teal' })).ok).toBe(false);

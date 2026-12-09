@@ -15,6 +15,7 @@ export class SpacesStore {
   private readonly savingState = signal(false);
   private readonly saveErrorState = signal<string | null>(null);
   private loaded = false;
+  private creationsDuringLoad: Set<string> | null = null;
 
   readonly spaces = this.spacesState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
@@ -24,17 +25,24 @@ export class SpacesStore {
 
   async load(): Promise<void> {
     if (this.loadingState() || this.loaded) return;
+    const createdIds = new Set<string>();
+    this.creationsDuringLoad = createdIds;
     this.loadingState.set(true);
     this.errorState.set(null);
     try {
-      const spaces = await firstValueFrom(
+      const fetched = await firstValueFrom(
         this.api.fetchSpaces().pipe(takeUntilDestroyed(this.destroyRef)),
       );
-      this.spacesState.set(spaces);
+      const fetchedIds = new Set(fetched.map((space) => space.id));
+      const missingCreations = this.spacesState().filter(
+        (space) => createdIds.has(space.id) && !fetchedIds.has(space.id),
+      );
+      this.spacesState.set([...fetched, ...missingCreations]);
       this.loaded = true;
     } catch {
       if (!this.destroyRef.destroyed) this.errorState.set('Не удалось загрузить пространства');
     } finally {
+      this.creationsDuringLoad = null;
       this.loadingState.set(false);
     }
   }
@@ -49,7 +57,10 @@ export class SpacesStore {
       const space = await firstValueFrom(
         this.api.createSpace({ ...request, name }).pipe(takeUntilDestroyed(this.destroyRef)),
       );
-      this.spacesState.update((spaces) => [...spaces, space]);
+      this.creationsDuringLoad?.add(space.id);
+      this.spacesState.update((spaces) =>
+        spaces.some((existing) => existing.id === space.id) ? spaces : [...spaces, space],
+      );
       return { ok: true, value: space };
     } catch {
       const error = 'Не удалось создать пространство. Попробуйте ещё раз.';
