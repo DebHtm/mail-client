@@ -23,13 +23,13 @@ import { trimmedRequired } from '../../../../shared/forms/trimmed-required';
 })
 export class MailComposer implements OnChanges {
   readonly draft = input<Mail | null>(null);
-  readonly spaces = input.required<readonly Space[]>();
+  readonly spaces = input<readonly Space[] | null>(null);
   readonly saving = input(false);
   readonly saveError = input<string | null>(null);
   readonly closed = output<void>();
   readonly saveRequested = output<ComposeMailRequest>();
   protected readonly availableSpaces = computed(() => {
-    const spaces = this.spaces();
+    const spaces = this.spaces() ?? [];
     const previous = this.draft()?.space;
     return previous && !spaces.some((space) => space.id === previous.id)
       ? [...spaces, previous]

@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { SERVER_API_BASE_URL } from '../../server-api.config';
 
 export interface AuthProfile {
   readonly id: string;
@@ -13,15 +14,10 @@ export interface Credentials {
   readonly password: string;
 }
 
-export const AUTH_API_BASE_URL = new InjectionToken<string>('AUTH_API_BASE_URL', {
-  providedIn: 'root',
-  factory: () => 'http://localhost:3001',
-});
-
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
   private readonly http = inject(HttpClient);
-  private readonly url = `${inject(AUTH_API_BASE_URL)}/auth`;
+  private readonly url = `${inject(SERVER_API_BASE_URL)}/auth`;
   private readonly profileState = signal<AuthProfile | null>(null);
   private readonly restoreState = signal<'initial' | 'loading' | 'ready' | 'error'>('initial');
   private pendingRestore: Promise<AuthProfile | null> | null = null;
@@ -62,6 +58,13 @@ export class AuthSession {
     );
     this.profileState.set(null);
     this.restoreState.set('ready');
+  }
+
+  invalidate(profile: AuthProfile | null): boolean {
+    if (!profile || this.profile() !== profile) return false;
+    this.profileState.set(null);
+    this.restoreState.set('ready');
+    return true;
   }
 
   private async fetchProfile(): Promise<AuthProfile | null> {

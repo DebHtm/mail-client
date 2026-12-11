@@ -11,7 +11,6 @@ import { MailComposer } from '../../components/mail-composer/mail-composer';
 import { MailStore } from '../../data-access/mail-store';
 import { SpacesStore } from '../../data-access/spaces-store';
 import { CURRENT_MAIL_USER } from '../../data-access/current-user';
-import { createMail, createReply, updateDraft } from '../../domain/mail-factory';
 import { parseMailFolder } from '../../models/mail-folder';
 import type { Mail } from '../../models/mail';
 import type { ComposeMailRequest, ReplyReceipt, ReplyRequest } from '../../models/mail-commands';
@@ -101,11 +100,6 @@ export class MailLayout implements OnInit {
     if (result.ok && !this.destroyRef.destroyed) this.closeSpaceDialog();
   }
 
-  protected assignSpace(mailId: string, spaceId: string | null): void {
-    const space = this.spacesStore.spaces().find((space) => space.id === spaceId) ?? null;
-    void this.mailStore.assignSpace(mailId, space);
-  }
-
   protected openMail(id: string): void {
     this.navigationError.set(null);
     void this.router.navigate(['/mail', id], { queryParamsHandling: 'preserve' });
@@ -128,13 +122,8 @@ export class MailLayout implements OnInit {
     this.composerError.set(null);
     const draft = this.editingDraft();
     const result = draft
-      ? await this.mailStore.updateDraft(
-          draft.id,
-          updateDraft(values, this.spacesStore.spaces(), new Date(), draft.space),
-        )
-      : await this.mailStore.createMail(
-          createMail(values, this.spacesStore.spaces(), this.currentUser, new Date()),
-        );
+      ? await this.mailStore.updateDraft(draft.id, values)
+      : await this.mailStore.createMail(values);
     if (this.destroyRef.destroyed) return;
     this.composerSaving.set(false);
     if (result.ok) this.closeComposer();
@@ -147,9 +136,7 @@ export class MailLayout implements OnInit {
     if (!original || !request.body.trim()) return;
     this.replyingToId.set(request.mailId);
     this.replyError.set(null);
-    const result = await this.mailStore.createMail(
-      createReply(original, request, this.currentUser, new Date()),
-    );
+    const result = await this.mailStore.reply(request);
     if (this.destroyRef.destroyed) return;
     this.replyingToId.set(null);
     if (result.ok) this.replyReceipt.set({ ...request, savedMailId: result.value.id });

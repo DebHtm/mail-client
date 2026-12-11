@@ -15,6 +15,8 @@ model User {
   passwordHash String    @map("password_hash")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   sessions     Session[]
+  spaces       Space[]
+  emails       Email[]
 
   @@map("users")
 }
@@ -27,4 +29,62 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+enum SpaceColor {
+  purple
+  orange
+  teal
+}
+
+model Space {
+  id        String     @id @default(uuid()) @db.Uuid
+  ownerId   String     @map("owner_id") @db.Uuid
+  name      String     @db.VarChar(80)
+  color     SpaceColor
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  emails    Email[]
+
+  @@unique([ownerId, id])
+  @@index([ownerId, createdAt, id])
+  @@map("spaces")
+}
+
+enum MailFolder {
+  inbox
+  snoozed
+  sent
+  drafts
+  archive
+  trash
+}
+
+model Email {
+  id                String      @id @default(uuid()) @db.Uuid
+  ownerId           String      @map("owner_id") @db.Uuid
+  owner             User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  folder            MailFolder
+  previousFolder    MailFolder? @map("previous_folder")
+  spaceId           String?     @map("space_id") @db.Uuid
+  space             Space?      @relation(fields: [ownerId, spaceId], references: [ownerId, id], onDelete: NoAction)
+  isRead            Boolean     @default(false) @map("is_read")
+  needsReply        Boolean     @default(false) @map("needs_reply")
+  senderName        String      @map("sender_name")
+  senderEmail       String      @map("sender_email")
+  senderInitials    String      @map("sender_initials")
+  senderAvatarUrl   String?     @map("sender_avatar_url")
+  senderAvatarTheme SpaceColor  @default(purple) @map("sender_avatar_theme")
+  recipient         String
+  subject           String
+  preview           String
+  summary           String      @default("")
+  body              String[]
+  quickReplies      String[]    @default([]) @map("quick_replies")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  inReplyToId       String?     @map("in_reply_to_id") @db.Uuid
+
+  @@index([ownerId, createdAt, id])
+  @@index([ownerId, spaceId])
+  @@map("emails")
 }

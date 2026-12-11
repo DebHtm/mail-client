@@ -1,10 +1,9 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, type Observable } from 'rxjs';
-import type { Mail, NewMail } from '../models/mail';
-import type { MailFolder } from '../models/mail-folder';
-import type { DraftChanges, MailChanges, SaveResult } from '../models/mail-commands';
-import type { Space } from '../models/space';
+import type { Mail } from '../models/mail';
+import type { MailFolder, MovableFolder } from '../models/mail-folder';
+import type { ComposeMailRequest, ReplyRequest, SaveResult } from '../models/mail-commands';
 import { countFolders, filterMails, groupMails } from '../domain/mail-selectors';
 import { MailApi } from './mail-api';
 import { CurrentDay } from './current-day';
@@ -36,6 +35,9 @@ export class MailStore {
   readonly actionError = this.actionErrorState.asReadonly();
   readonly selectedMail = computed(
     () => this.mailsState().find((mail) => mail.id === this.selectedIdState()) ?? null,
+  );
+  readonly mailUnavailable = computed(() =>
+    this.selectedIdState() !== null && !this.loading() && !this.error() && !this.selectedMail(),
   );
   readonly folderCounts = computed(() => countFolders(this.mailsState()));
   readonly visibleMails = computed(() =>
@@ -90,9 +92,17 @@ export class MailStore {
     }
   }
 
-  async createMail(mail: NewMail): Promise<SaveResult<Mail>> {
+  createMail(values: ComposeMailRequest): Promise<SaveResult<Mail>> {
+    return this.saveNewMail(this.api.createMail(values));
+  }
+
+  reply(request: ReplyRequest): Promise<SaveResult<Mail>> {
+    return this.saveNewMail(this.api.reply(request));
+  }
+
+  private async saveNewMail(source: Observable<Mail>): Promise<SaveResult<Mail>> {
     try {
-      const created = await this.request(this.api.createMail(mail));
+      const created = await this.request(source);
       this.creationsDuringLoad?.add(created.id);
       this.mailsState.update((mails) =>
         mails.some((mail) => mail.id === created.id) ? mails : [...mails, created],
@@ -103,23 +113,22 @@ export class MailStore {
     }
   }
 
-  updateDraft(id: string, changes: DraftChanges): Promise<SaveResult<Mail>> {
+  updateDraft(id: string, changes: ComposeMailRequest): Promise<SaveResult<Mail>> {
     if (this.mailsState().find((mail) => mail.id === id)?.folder !== 'drafts') {
       return Promise.resolve({
         ok: false,
         error: 'Этот черновик больше недоступен для редактирования',
       });
     }
-    return this.updateMail(id, changes);
+    return this.updateMail(id, this.api.updateDraft(id, changes));
   }
 
-  assignSpace(id: string, space: Space | null): Promise<SaveResult<Mail>> {
-    return this.updateMail(id, { space });
+  assignSpace(id: string, spaceId: string | null): Promise<SaveResult<Mail>> {
+    return this.updateMail(id, this.api.assignSpace(id, spaceId));
   }
 
-  changeFolder(id: string, folder: MailFolder): Promise<SaveResult<Mail>> {
-    if (folder === 'trash') return this.trashMail(id);
-    return this.updateMail(id, { folder, previousFolder: null });
+  changeFolder(id: string, folder: MovableFolder): Promise<SaveResult<Mail>> {
+    return this.updateMail(id, this.api.move(id, folder));
   }
 
   trashMail(id: string): Promise<SaveResult<Mail>> {
@@ -127,7 +136,7 @@ export class MailStore {
     if (!mail || mail.folder === 'trash') {
       return Promise.resolve({ ok: false, error: 'Письмо уже в корзине или недоступно' });
     }
-    return this.updateMail(id, { folder: 'trash', previousFolder: mail.folder });
+    return this.updateMail(id, this.api.trash(id));
   }
 
   restoreMail(id: string): Promise<SaveResult<Mail>> {
@@ -135,7 +144,7 @@ export class MailStore {
     if (!mail || mail.folder !== 'trash') {
       return Promise.resolve({ ok: false, error: 'Восстановить можно только письмо из корзины' });
     }
-    return this.updateMail(id, { folder: mail.previousFolder ?? 'inbox', previousFolder: null });
+    return this.updateMail(id, this.api.restore(id));
   }
 
   async deleteMail(id: string): Promise<SaveResult<void>> {
@@ -160,14 +169,14 @@ export class MailStore {
   private async markSelectedAsRead(): Promise<void> {
     const mail = this.selectedMail();
     if (mail && !mail.isRead && !this.isPending(mail.id)) {
-      await this.updateMail(mail.id, { isRead: true });
+      await this.updateMail(mail.id, this.api.markRead(mail.id));
     }
   }
 
-  private async updateMail(id: string, changes: MailChanges): Promise<SaveResult<Mail>> {
+  private async updateMail(id: string, source: Observable<Mail>): Promise<SaveResult<Mail>> {
     if (!this.startMutation(id)) return { ok: false, error: 'Дождитесь завершения операции' };
     try {
-      const updated = await this.request(this.api.updateMail(id, changes));
+      const updated = await this.request(source);
       this.mailsState.update((mails) => mails.map((mail) => (mail.id === id ? updated : mail)));
       return { ok: true, value: updated };
     } catch {

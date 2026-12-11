@@ -23,12 +23,16 @@
       <div class="mail-workspace__list">
         @if (spacesStore.error(); as error) {
           <p role="alert">{{ error }}</p>
+          <button type="button" (click)="spacesStore.load()">Повторить загрузку пространств</button>
         }
         @if (mailStore.actionError(); as error) {
           <p role="alert">{{ error }}</p>
         }
         @if (navigationError(); as error) {
           <p role="alert">{{ error }}</p>
+        }
+        @if (mailStore.mailUnavailable()) {
+          <p role="alert">Письмо недоступно</p>
         }
         @if (mailStore.loading()) {
           <p role="status">Загрузка писем…</p>
@@ -63,7 +67,7 @@
             [replySaving]="replyingToId() !== null"
             [replyError]="replyError()?.mailId === mail.id ? (replyError()?.message ?? null) : null"
             [replySaved]="replyReceipt()"
-            (spaceChanged)="assignSpace(mail.id, $event)"
+            (spaceChanged)="mailStore.assignSpace(mail.id, $event)"
             (folderChanged)="mailStore.changeFolder(mail.id, $event)"
             (replyRequested)="sendReply($event)"
             (originalRequested)="openOriginalMail($event)"

@@ -1,36 +1,62 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { map, type Observable } from 'rxjs';
-import type { Mail, NewMail } from '../models/mail';
-import type { MailChanges } from '../models/mail-commands';
-import { MAIL_API_BASE_URL } from './mail-api.config';
-import { fromMailDto, toMailChangesDto, toMailDto, type MailDto } from './mail-dto';
+import type { Observable } from 'rxjs';
+import { SERVER_API_BASE_URL } from '../../../server-api.config';
+import { SessionHttp } from '../../auth/session-http';
+import type { Mail } from '../models/mail';
+import type { ComposeMailRequest, ReplyRequest } from '../models/mail-commands';
+import type { MovableFolder } from '../models/mail-folder';
 
 @Injectable({ providedIn: 'root' })
 export class MailApi {
-  private readonly http = inject(HttpClient);
-  private readonly url = `${inject(MAIL_API_BASE_URL)}/emails`;
+  private readonly http = inject(SessionHttp);
+  private readonly url = `${inject(SERVER_API_BASE_URL)}/emails`;
 
   fetchMails(): Observable<readonly Mail[]> {
-    return this.http.get<MailDto[]>(this.url).pipe(map((mails) => mails.map(fromMailDto)));
+    return this.http.request<Mail[]>('GET', this.url);
   }
 
   fetchMail(id: string): Observable<Mail> {
-    return this.http.get<MailDto>(this.mailUrl(id)).pipe(map(fromMailDto));
+    return this.http.request<Mail>('GET', this.mailUrl(id));
   }
 
-  createMail(mail: NewMail): Observable<Mail> {
-    return this.http.post<MailDto>(this.url, toMailDto(mail)).pipe(map(fromMailDto));
+  createMail(values: ComposeMailRequest): Observable<Mail> {
+    return this.http.request<Mail>('POST', this.url, { ...values, spaceId: values.spaceId || null });
   }
 
-  updateMail(id: string, changes: MailChanges): Observable<Mail> {
-    return this.http
-      .patch<MailDto>(this.mailUrl(id), toMailChangesDto(changes))
-      .pipe(map(fromMailDto));
+  updateDraft(id: string, values: ComposeMailRequest): Observable<Mail> {
+    return this.patch(id, 'draft', { ...values, spaceId: values.spaceId || null });
+  }
+
+  reply({ mailId, body }: ReplyRequest): Observable<Mail> {
+    return this.http.request<Mail>('POST', `${this.mailUrl(mailId)}/replies`, { body });
+  }
+
+  assignSpace(id: string, spaceId: string | null): Observable<Mail> {
+    return this.patch(id, 'space', { spaceId });
+  }
+
+  move(id: string, folder: MovableFolder): Observable<Mail> {
+    return this.patch(id, 'folder', { folder });
+  }
+
+  markRead(id: string): Observable<Mail> {
+    return this.patch(id, 'read');
+  }
+
+  trash(id: string): Observable<Mail> {
+    return this.patch(id, 'trash');
+  }
+
+  restore(id: string): Observable<Mail> {
+    return this.patch(id, 'restore');
   }
 
   deleteMail(id: string): Observable<void> {
-    return this.http.delete<void>(this.mailUrl(id));
+    return this.http.request<void>('DELETE', this.mailUrl(id));
+  }
+
+  private patch(id: string, action: string, body?: unknown): Observable<Mail> {
+    return this.http.request<Mail>('PATCH', `${this.mailUrl(id)}/${action}`, body);
   }
 
   private mailUrl(id: string): string {

@@ -28,6 +28,9 @@
       <label for="space-name">Название пространства</label>
 
       <input id="space-name" type="text" formControlName="name" placeholder="Например, Учёба" />
+      @if (form.controls.name.hasError('nameTooLong')) {
+        <p class="space-modal__error" role="alert">Название должно содержать не более 80 символов</p>
+      }
 
       <fieldset>
         <legend>Цвет пространства</legend>

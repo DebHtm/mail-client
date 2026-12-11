@@ -39,15 +39,17 @@
             <span class="composer__error" role="alert">Введите корректный email получателя</span>
           }
         </div>
-        <label for="composer-space">Пространство</label>
+        @if (spaces()) {
+          <label for="composer-space">Пространство</label>
 
-        <select id="composer-space" formControlName="spaceId">
-          <option value="">Без пространства</option>
+          <select id="composer-space" formControlName="spaceId">
+            <option value="">Без пространства</option>
 
-          @for (space of availableSpaces(); track space.id) {
-            <option [value]="space.id">{{ space.name }}</option>
-          }
-        </select>
+            @for (space of availableSpaces(); track space.id) {
+              <option [value]="space.id">{{ space.name }}</option>
+            }
+          </select>
+        }
       </div>
       <div class="composer__row">
         <label class="composer__label" for="composer-subject">Тема</label>

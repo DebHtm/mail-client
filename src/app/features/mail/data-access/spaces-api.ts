@@ -1,20 +1,19 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { map, type Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { SERVER_API_BASE_URL } from '../../../server-api.config';
+import { SessionHttp } from '../../auth/session-http';
 import type { CreateSpaceRequest, Space } from '../models/space';
-import { MAIL_API_BASE_URL } from './mail-api.config';
-import { fromSpaceDto, type SpaceDto } from './space-dto';
 
 @Injectable({ providedIn: 'root' })
 export class SpacesApi {
-  private readonly http = inject(HttpClient);
-  private readonly url = `${inject(MAIL_API_BASE_URL)}/space`;
+  private readonly http = inject(SessionHttp);
+  private readonly url = `${inject(SERVER_API_BASE_URL)}/spaces`;
 
   fetchSpaces(): Observable<readonly Space[]> {
-    return this.http.get<SpaceDto[]>(this.url).pipe(map((spaces) => spaces.map(fromSpaceDto)));
+    return this.http.request<Space[]>('GET', this.url);
   }
 
   createSpace(request: CreateSpaceRequest): Observable<Space> {
-    return this.http.post<SpaceDto>(this.url, request).pipe(map(fromSpaceDto));
+    return this.http.request<Space>('POST', this.url, request);
   }
 }

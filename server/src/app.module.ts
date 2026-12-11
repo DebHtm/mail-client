@@ -5,6 +5,8 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnvironment } from './config/environment';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { SpacesModule } from './spaces/spaces.module';
+import { EmailsModule } from './emails/emails.module';
 
 @Module({
   imports: [
@@ -16,6 +18,8 @@ import { AuthModule } from './auth/auth.module';
     }),
     HealthModule,
     AuthModule,
+    SpacesModule,
+    EmailsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

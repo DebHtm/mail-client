@@ -9,7 +9,6 @@ import { MailComposer } from '../../components/mail-composer/mail-composer';
 import { MailInfo } from '../../components/mail-info/mail-info';
 import { MailStore } from '../../data-access/mail-store';
 import { CURRENT_MAIL_USER } from '../../data-access/current-user';
-import { toMailDto } from '../../data-access/mail-dto';
 import { makeMail, TEST_SPACE } from '../../testing/mail-fixtures';
 import type { Mail } from '../../models/mail';
 import { vi } from 'vitest';
@@ -35,15 +34,18 @@ describe('MailLayout workflows', () => {
     const fixture = TestBed.createComponent(MailLayout);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:3000/emails').flush([toMailDto(mail)]);
-    http.expectOne('http://localhost:3000/space').flush([TEST_SPACE]);
+    http.expectOne('http://localhost:3001/emails').flush([mail]);
+    http.expectOne('http://localhost:3001/spaces').flush([TEST_SPACE]);
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, http };
   }
 
   it('prefills a draft, patches the same ID and closes only after success', async () => {
-    const draft = makeMail({ folder: 'drafts' });
+    const draft = makeMail({
+      folder: 'drafts',
+      space: TEST_SPACE,
+    });
     const { fixture, http } = await setup(draft);
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
@@ -56,11 +58,14 @@ describe('MailLayout workflows', () => {
     composer.form.controls.subject.setValue('Changed draft');
     composer.submit('sent');
     fixture.detectChanges();
-    const request = http.expectOne('http://localhost:3000/emails/' + draft.id);
+    const request = http.expectOne(`http://localhost:3001/emails/${draft.id}/draft`);
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body.folder).toBe('sent');
+    expect(request.request.body.spaceId).toBe(TEST_SPACE.id);
+    expect(fixture.nativeElement.querySelector('#composer-space')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.sidebar__section a')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-mail-composer')).not.toBeNull();
-    request.flush({ ...toMailDto(draft), ...request.request.body });
+    request.flush({ ...draft, folder: 'sent', subject: 'Changed draft' });
     await fixture.whenStable();
     fixture.detectChanges();
     await vi.waitFor(() => {
@@ -81,7 +86,7 @@ describe('MailLayout workflows', () => {
     composer.form.controls.body.setValue('Do not lose this');
     composer.submit('drafts');
     http
-      .expectOne('http://localhost:3000/emails')
+      .expectOne('http://localhost:3001/emails')
       .flush('failed', { status: 500, statusText: 'Error' });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -92,17 +97,15 @@ describe('MailLayout workflows', () => {
   });
 
   it('creates a linked reply and lets MailInfo reset its own form after success', async () => {
-    const original = makeMail();
+    const original = makeMail({ space: TEST_SPACE });
     const { fixture, http } = await setup(original);
     const info = fixture.debugElement.query(By.directive(MailInfo)).componentInstance as MailInfo;
     info.form.controls.body.setValue('Answer');
     info.submitReply();
-    const request = http.expectOne('http://localhost:3000/emails');
-    expect(request.request.body.recipient).toBe(original.sender.email);
-    expect(request.request.body.inReplyToId).toBe(original.id);
-    expect(request.request.body.folder).toBe('sent');
+    const request = http.expectOne(`http://localhost:3001/emails/${original.id}/replies`);
+    expect(request.request.body).toEqual({ body: 'Answer' });
     expect(info.form.controls.body.value).toBe('Answer');
-    request.flush({ ...request.request.body, id: 'reply-1' });
+    request.flush(makeMail({ id: 'reply-1', inReplyToId: original.id, folder: 'sent' }));
     await fixture.whenStable();
     fixture.detectChanges();
     expect(info.form.controls.body.value).toBe('');

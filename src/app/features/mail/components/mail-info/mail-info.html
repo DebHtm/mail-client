@@ -93,24 +93,25 @@
     </div>
   </header>
 
-  <div class="mail-view__space-picker">
-    <label for="mail-space-select">Пространство</label>
-    <select
-      #spaceSelect
-      id="mail-space-select"
-      [value]="mail().space?.id ?? ''"
-      [disabled]="busy()"
-      (change)="spaceChanged.emit(spaceSelect.value || null)"
-    >
-      <option value="">Без пространства</option>
-      @for (space of spaces(); track space.id) {
-        <option [value]="space.id">{{ space.name }}</option>
+  @if (spaces(); as availableSpaces) {
+    <div class="mail-view__space-picker">
+      <label for="mail-space-select">Пространство</label>
+      <select
+        #spaceSelect
+        id="mail-space-select"
+        [formControl]="spaceControl"
+        (change)="spaceChanged.emit(spaceSelect.value || null)"
+      >
+        <option value="">Без пространства</option>
+        @for (space of availableSpaces; track space.id) {
+          <option [value]="space.id">{{ space.name }}</option>
+        }
+      </select>
+      @if (busy()) {
+        <span role="status">Сохранение…</span>
       }
-    </select>
-    @if (busy()) {
-      <span role="status">Сохранение…</span>
-    }
-  </div>
+    </div>
+  }
 
   <article class="mail-view__body">
     <aside class="mail-view__summary" aria-label="Краткая суть письма">

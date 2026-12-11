@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, FolderArchive, FolderSymlink, SendHorizontal } from 'lucide-angular';
 import type { Mail } from '../../models/mail';
-import type { MailFolder } from '../../models/mail-folder';
+import type { MovableFolder } from '../../models/mail-folder';
 import type { Space } from '../../models/space';
 import type { ReplyReceipt, ReplyRequest } from '../../models/mail-commands';
 import { trimmedRequired } from '../../../../shared/forms/trimmed-required';
@@ -21,25 +21,31 @@ export class MailInfo implements OnChanges {
     send: SendHorizontal,
   };
   readonly mail = input.required<Mail>();
-  readonly spaces = input<readonly Space[]>([]);
+  readonly spaces = input<readonly Space[] | null>(null);
   readonly busy = input(false);
   readonly replySaving = input(false);
   readonly replyError = input<string | null>(null);
   readonly replySaved = input<ReplyReceipt | null>(null);
   readonly spaceChanged = output<string | null>();
-  readonly folderChanged = output<MailFolder>();
+  readonly folderChanged = output<MovableFolder>();
   readonly originalRequested = output<string>();
   readonly editRequested = output<void>();
   readonly replyRequested = output<ReplyRequest>();
   readonly trashRequested = output<string>();
   readonly restoreRequested = output<string>();
   readonly deleteRequested = output<string>();
+  protected readonly spaceControl = new FormControl('', { nonNullable: true });
 
   readonly form = new FormGroup({
     body: new FormControl('', { nonNullable: true, validators: [trimmedRequired] }),
   });
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['mail'] || changes['busy']) {
+      this.spaceControl.setValue(this.mail().space?.id ?? '', { emitEvent: false });
+      if (this.busy()) this.spaceControl.disable({ emitEvent: false });
+      else this.spaceControl.enable({ emitEvent: false });
+    }
     const previousMail = changes['mail']?.previousValue as Mail | undefined;
     if (changes['mail'] && previousMail?.id !== this.mail().id) {
       this.form.reset();

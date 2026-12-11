@@ -44,12 +44,12 @@ describe('App routing', () => {
     const navigation = router.navigateByUrl('/mail?folder=trash');
     const session = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
     expect(session.request.withCredentials).toBe(true);
-    http.expectNone('http://localhost:3000/emails');
+    http.expectNone('http://localhost:3001/emails');
     session.flush(profile);
     await navigation;
     fixture.detectChanges();
-    http.expectOne('http://localhost:3000/emails').flush([]);
-    http.expectOne('http://localhost:3000/space').flush([]);
+    http.expectOne('http://localhost:3001/emails').flush([]);
+    http.expectOne('http://localhost:3001/spaces').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
@@ -69,7 +69,7 @@ describe('App routing', () => {
 
     expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(returnUrl);
     expect(root.querySelector('app-mail-layout')).toBeNull();
-    http.expectNone('http://localhost:3000/emails');
+    http.expectNone('http://localhost:3001/emails');
     root.querySelector<HTMLButtonElement>('.switch-mode')!.click();
     fixture.detectChanges();
 
@@ -89,10 +89,10 @@ describe('App routing', () => {
     login.flush(profile);
     const emails = await vi.waitFor(() => {
       fixture.detectChanges();
-      return http.expectOne('http://localhost:3000/emails');
+      return http.expectOne('http://localhost:3001/emails');
     });
     emails.flush([]);
-    http.expectOne('http://localhost:3000/space').flush([]);
+    http.expectOne('http://localhost:3001/spaces').flush([]);
     await fixture.whenStable();
     expect(router.url).toBe(returnUrl);
     expect(root.querySelector('.user-email')?.textContent).toBe(profile.email);
@@ -125,6 +125,51 @@ describe('App routing', () => {
     fixture.detectChanges();
     expect(root.querySelector('[role="alert"]')).toBeNull();
     expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+    http.verify();
+  });
+
+  it('clears the catalog on session expiry and loads a fresh one after login', async () => {
+    const { fixture, root, router, http } = await setup();
+    const navigation = router.navigateByUrl('/mail');
+    const restore = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+    restore.flush(profile);
+    await navigation;
+    fixture.detectChanges();
+    http.expectOne('http://localhost:3001/emails').flush([]);
+    const spaces = 'http://localhost:3001/spaces';
+    http.expectOne(spaces).flush([{ id: 'private-a', name: 'Private A', color: 'teal' }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Private A');
+
+    root.querySelector<HTMLButtonElement>('.sidebar__section button')!.click();
+    fixture.detectChanges();
+    const name = root.querySelector<HTMLInputElement>('#space-name')!;
+    name.value = 'New space';
+    name.dispatchEvent(new Event('input'));
+    name.closest('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    http.expectOne({ method: 'POST', url: spaces }).flush(null, {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe('/mail');
+    expect(root.querySelector('app-mail-layout')).toBeNull();
+
+    const nextProfile = { ...profile, id: 'user-2', email: 'next@example.com' };
+    submitCredentials(root, nextProfile.email, 'a valid test passphrase');
+    http.expectOne(`${authUrl}/login`).flush(nextProfile);
+    const nextCatalog = await vi.waitFor(() => {
+      fixture.detectChanges();
+      return http.expectOne(spaces);
+    });
+    nextCatalog.flush([]);
+    http.expectOne('http://localhost:3001/emails').flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('.user-email')?.textContent).toBe(nextProfile.email);
+    expect(root.textContent).not.toContain('Private A');
     http.verify();
   });
 });

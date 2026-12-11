@@ -10,6 +10,7 @@ export const MAIL_FOLDERS = [
 export type MailFolder = (typeof MAIL_FOLDERS)[number]['id'];
 export type RestorableFolder = Exclude<MailFolder, 'trash'>;
 export type ComposerFolder = Extract<MailFolder, 'sent' | 'drafts'>;
+export type MovableFolder = Extract<MailFolder, 'archive' | 'snoozed'>;
 export type FolderCounts = Readonly<Record<MailFolder, number>>;
 
 export function isMailFolder(value: unknown): value is MailFolder {
