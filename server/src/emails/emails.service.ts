@@ -8,7 +8,11 @@ import {
 import { isEmail, isUUID } from 'class-validator';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
-import { newAttachments, type UploadedAttachment } from './email-attachments';
+import {
+  archiveAttachments,
+  newAttachments,
+  type UploadedAttachment,
+} from './email-attachments';
 import type { ComposeEmailDto, MoveEmailDto } from './email.dto';
 
 const attachmentData = {
@@ -183,6 +187,18 @@ export class EmailsService {
     });
     if (!attachment) throw new NotFoundException('Attachment not found');
     return attachment;
+  }
+
+  async downloadAttachments(ownerId: string, id: string): Promise<Uint8Array> {
+    if (!isUUID(id)) throw new NotFoundException('Attachments not found');
+    const attachments = await this.prisma.client.emailAttachment.findMany({
+      where: { emailId: id, email: { ownerId } },
+      select: { name: true, content: true },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+    if (!attachments.length)
+      throw new NotFoundException('Attachments not found');
+    return archiveAttachments(attachments);
   }
 
   async compose(

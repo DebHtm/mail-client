@@ -1,0 +1,71 @@
+@forward './reader-tokens';
+@use './reader-tokens' as *;
+@use '../../../../../styles/controls' as controls;
+@use '../../../../../styles/tokens' as t;
+
+.reader-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: t.$spacing-3;
+  padding: t.$spacing-4;
+  border: 1px solid $reader-border;
+  border-radius: t.$radius-lg;
+  background: $reader-surface;
+}
+
+.reader-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: controls.$avatar-md;
+  height: controls.$avatar-md;
+  border-radius: t.$radius-md;
+  background: t.$primary-light;
+  color: $reader-accent;
+  line-height: 0;
+
+  &--reply {
+    background: #e3daf8;
+  }
+
+  &--pdf {
+    background: #fce4e5;
+    color: #a51626;
+  }
+
+  &--link {
+    border: 1px solid $reader-border;
+    background: t.$surface;
+  }
+}
+
+.reader-card__content {
+  display: grid;
+  flex: 1 1 110px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reader-card__title {
+  font-weight: t.$font-weight-semibold;
+}
+
+.reader-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: t.$spacing-2;
+  min-height: controls.$button-height-sm;
+  padding: t.$spacing-1 t.$spacing-3;
+  border: 1px solid $reader-border;
+  border-radius: t.$radius-sm;
+  background: t.$surface;
+  color: $reader-accent;
+  font-size: t.$font-size-base;
+  font-weight: t.$font-weight-semibold;
+  text-decoration: none;
+
+  lucide-icon {
+    display: flex;
+  }
+}

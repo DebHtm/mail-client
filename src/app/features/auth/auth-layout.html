@@ -1,0 +1,38 @@
+<header class="auth-layout__header">
+  <a class="auth-layout__brand" routerLink="/login" queryParamsHandling="preserve">
+    <span class="auth-layout__mark auth-layout__mark--small">
+      <lucide-icon [img]="icons.mail" [size]="20" aria-hidden="true" />
+    </span>
+    Почта
+  </a>
+  @if (!isHelpPage()) {
+    <a class="auth-layout__help" routerLink="/login/help" queryParamsHandling="preserve">
+      <lucide-icon [img]="icons.help" [size]="17" aria-hidden="true" />
+      Помощь со входом
+    </a>
+  }
+</header>
+
+<main class="auth-layout__main">
+  <section class="auth-layout__panel" aria-labelledby="auth-title">
+    <span class="auth-layout__mark">
+      <lucide-icon [img]="isHelpPage() ? icons.help : icons.mail" [size]="24" aria-hidden="true" />
+    </span>
+    <h1 class="auth-layout__title" id="auth-title">{{ heading() }}</h1>
+    <p class="auth-layout__description">{{ description() }}</p>
+    <ng-content />
+  </section>
+</main>
+
+<footer class="auth-layout__footer">
+  <span class="auth-layout__connection">
+    <lucide-icon
+      [img]="secureConnection ? icons.shieldCheck : icons.shield"
+      [size]="15"
+      aria-hidden="true"
+    />
+    {{ secureConnection ? 'Защищённое соединение' : 'Соединение по HTTP' }}
+  </span>
+  <span>Конфиденциальность</span>
+  <span>Условия использования</span>
+</footer>

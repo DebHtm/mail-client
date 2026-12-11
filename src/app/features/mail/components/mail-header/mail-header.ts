@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { LucideAngularModule, MailSearch, SlidersVertical } from 'lucide-angular';
+import { LucideAngularModule, Mail, Search, SlidersHorizontal } from 'lucide-angular';
 
 @Component({
   selector: 'app-mail-header',
@@ -8,7 +8,7 @@ import { LucideAngularModule, MailSearch, SlidersVertical } from 'lucide-angular
   styleUrl: './mail-header.scss',
 })
 export class MailHeader {
-  protected readonly icons = { search: MailSearch, filters: SlidersVertical };
+  protected readonly icons = { mail: Mail, search: Search, filters: SlidersHorizontal };
   readonly searchQuery = input('');
   readonly email = input.required<string>();
   readonly loggingOut = input(false);

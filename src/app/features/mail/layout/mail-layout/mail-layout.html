@@ -62,6 +62,7 @@
           <div class="mail-workspace__resize" [appResizePane]="workspace"></div>
           <app-mail-info
             [mail]="mail"
+            [originalMail]="originalMail()"
             [spaces]="spacesStore.spaces()"
             [busy]="mailStore.isPending(mail.id)"
             [replySaving]="replyingToId() !== null"

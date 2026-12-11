@@ -1,7 +1,5 @@
 import {
   Component,
-  computed,
-  inject,
   input,
   output,
   signal,
@@ -10,29 +8,38 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { LucideAngularModule, FolderArchive, FolderSymlink, SendHorizontal } from 'lucide-angular';
+import { Archive, Clock, LucideAngularModule, SendHorizontal, Trash2 } from 'lucide-angular';
 import type { Mail } from '../../models/mail';
 import type { MovableFolder } from '../../models/mail-folder';
 import type { Space } from '../../models/space';
 import type { ReplyReceipt, ReplyRequest } from '../../models/mail-commands';
 import { trimmedRequired } from '../../../../shared/forms/trimmed-required';
-import { SERVER_API_BASE_URL } from '../../../../server-api.config';
-import { linkedParagraphs } from '../../domain/mail-links';
 import { MailScheduleForm } from '../mail-schedule-form/mail-schedule-form';
+import { MailBody } from './mail-body';
+import { MailOriginal } from './mail-original';
 
 @Component({
   selector: 'app-mail-info',
-  imports: [DatePipe, ReactiveFormsModule, LucideAngularModule, MailScheduleForm],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    LucideAngularModule,
+    MailScheduleForm,
+    MailBody,
+    MailOriginal,
+  ],
   templateUrl: './mail-info.html',
   styleUrl: './mail-info.scss',
 })
 export class MailInfo implements OnChanges {
   protected readonly icons = {
-    archive: FolderArchive,
-    snoozed: FolderSymlink,
+    archive: Archive,
     send: SendHorizontal,
+    snoozed: Clock,
+    trash: Trash2,
   };
   readonly mail = input.required<Mail>();
+  readonly originalMail = input<Mail | null>(null);
   readonly spaces = input<readonly Space[] | null>(null);
   readonly busy = input(false);
   readonly replySaving = input(false);
@@ -50,11 +57,6 @@ export class MailInfo implements OnChanges {
   readonly cancelScheduleRequested = output<void>();
   protected readonly spaceControl = new FormControl('', { nonNullable: true });
   protected readonly schedulePicker = signal(false);
-  protected readonly paragraphs = computed(() =>
-    linkedParagraphs(this.mail().body, this.mail().links ?? []),
-  );
-  private readonly apiUrl = inject(SERVER_API_BASE_URL);
-
   readonly form = new FormGroup({
     body: new FormControl('', { nonNullable: true, validators: [trimmedRequired] }),
   });
@@ -86,10 +88,6 @@ export class MailInfo implements OnChanges {
         this.form.reset();
       }
     }
-  }
-
-  protected attachmentUrl(id: string): string {
-    return `${this.apiUrl}/emails/${encodeURIComponent(this.mail().id)}/attachments/${encodeURIComponent(id)}`;
   }
 
   submitReply(): void {

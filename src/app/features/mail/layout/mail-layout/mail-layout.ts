@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal, type OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthSession } from '../../../auth/auth-session';
@@ -41,6 +41,10 @@ export class MailLayout implements OnInit {
   protected readonly replyError = signal<{ mailId: string; message: string } | null>(null);
   protected readonly replyReceipt = signal<ReplyReceipt | null>(null);
   protected readonly navigationError = signal<string | null>(null);
+  protected readonly originalMail = computed(() => {
+    const id = this.mailStore.selectedMail()?.inReplyToId;
+    return id ? (this.mailStore.mails().find((mail) => mail.id === id) ?? null) : null;
+  });
   protected readonly loggingOut = signal(false);
   protected readonly logoutError = signal<string | null>(null);
 

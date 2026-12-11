@@ -1,105 +1,189 @@
 @use '../../../../../styles/controls' as controls;
 @use '../../../../../styles/tokens' as t;
 
+$header-accent: #2e08b8;
+$header-tint: #f5f0fd;
+$header-border: #ded7ec;
+$header-text-secondary: #515062;
+
 :host {
   display: block;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: t.$spacing-3;
-}
-
-.logoblock {
-  display: flex;
-  align-items: center;
-  gap: t.$spacing-2;
-}
-
-.logo img {
-  display: block;
-  width: controls.$avatar-sm;
-  height: controls.$avatar-sm;
-  object-fit: contain;
-}
-
-.logoH {
-  font-weight: t.$font-weight-bold;
-}
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: t.$spacing-3;
   min-width: 0;
 }
 
-.user-email {
-  overflow: hidden;
-  max-width: 14rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.logout {
-  min-height: controls.$button-height-sm;
-  padding: t.$spacing-1 t.$spacing-3;
-  color: t.$primary;
-  background: t.$surface;
-  border: 1px solid t.$border-strong;
-  border-radius: t.$radius-sm;
-  cursor: pointer;
-}
-
-.logout:focus-visible {
-  outline: 2px solid t.$primary;
-  outline-offset: 2px;
-}
-
-.logout:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
-.input-wrapper {
-  background-color: t.$surface;
+.mail-header {
+  display: grid;
+  grid-template-areas: 'brand search account';
+  grid-template-columns: minmax(max-content, 1fr) minmax(12rem, 2.45fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: t.$spacing-5;
+  padding: t.$spacing-4 t.$spacing-6;
+  border: 1px solid $header-border;
   border-radius: t.$radius-lg;
-  height: controls.$input-height;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex: 1 1 15rem;
-  max-width: 600px;
-  min-width: 0;
-  padding-left: t.$spacing-2;
-  padding-right: t.$spacing-2;
+  background: t.$surface;
+  color: t.$text-primary;
+
+  &__brand {
+    display: inline-flex;
+    grid-area: brand;
+    justify-self: start;
+    align-items: center;
+    gap: t.$spacing-2;
+    border-radius: t.$radius-sm;
+    color: inherit;
+    font-size: t.$font-size-3xl;
+    font-weight: t.$font-weight-semibold;
+    line-height: t.$line-height-tight;
+    text-decoration: none;
+  }
+
+  &__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: controls.$input-height;
+    height: controls.$input-height;
+    border-radius: t.$radius-md;
+    background: #4426d9;
+    color: t.$text-inverse;
+    line-height: 0;
+  }
+
+  &__search {
+    grid-area: search;
+    display: flex;
+    align-items: center;
+    gap: t.$spacing-3;
+    min-width: 0;
+    min-height: controls.$button-height-lg;
+    padding-inline: t.$spacing-4;
+    border: 1px solid $header-border;
+    border-radius: t.$radius-full;
+    background: $header-tint;
+
+    &:focus-within {
+      border-color: t.$primary;
+      box-shadow: t.$shadow-focus;
+    }
+  }
+
+  &__search-icon {
+    display: flex;
+    flex: none;
+    color: $header-text-secondary;
+  }
+
+  &__search-input {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-size: t.$font-size-lg;
+
+    &::placeholder {
+      color: #6e677a;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__account {
+    display: flex;
+    grid-area: account;
+    justify-content: flex-end;
+    align-items: center;
+    gap: clamp(8px, 1.3vw, 20px);
+    min-width: 0;
+  }
+
+  &__badge {
+    display: flex;
+    align-items: center;
+    gap: t.$spacing-2;
+    min-width: 0;
+    min-height: controls.$button-height-sm;
+    max-width: 19rem;
+    padding-inline: t.$spacing-4;
+    border: 1px solid $header-border;
+    border-radius: t.$radius-full;
+    background: $header-tint;
+    color: $header-text-secondary;
+    font-weight: t.$font-weight-medium;
+
+    &::before {
+      flex: none;
+      width: 9px;
+      height: 9px;
+      border-radius: t.$radius-full;
+      background: $header-accent;
+      content: '';
+    }
+  }
+
+  &__email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__logout {
+    flex: none;
+    min-height: controls.$button-height-md;
+    padding-inline: t.$spacing-5;
+    border: 1px solid $header-border;
+    border-radius: t.$radius-full;
+    background: t.$surface;
+    color: $header-accent;
+    font-size: t.$font-size-lg;
+    font-weight: t.$font-weight-semibold;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: t.$primary;
+      background: $header-tint;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+  }
+
+  &__brand:focus-visible,
+  &__logout:focus-visible {
+    outline: 2px solid t.$primary;
+    outline-offset: 3px;
+  }
 }
 
-.icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: t.$text-secondary;
-  width: controls.$avatar-sm;
-  height: controls.$avatar-sm;
-}
+@media (max-width: 780px) {
+  .mail-header {
+    grid-template-areas: 'brand account' 'search search';
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: t.$spacing-3;
+    padding: t.$spacing-3;
 
-.input {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  background: none;
-  min-width: 0;
-  width: 100%;
-}
+    &__brand {
+      font-size: t.$font-size-2xl;
+    }
 
-.input:focus {
-  outline: none;
+    &__mark {
+      width: controls.$avatar-sm;
+      height: controls.$avatar-sm;
+      border-radius: t.$radius-sm;
+    }
+
+    &__badge,
+    &__logout {
+      padding-inline: t.$spacing-2;
+    }
+
+    &__logout {
+      font-size: t.$font-size-base;
+    }
+  }
 }

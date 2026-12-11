@@ -47,10 +47,11 @@
           @if (mail().folder !== 'trash') {
             <button
               type="button"
-              class="mail-view__action-btn"
+              class="mail-view__action-btn mail-view__action-btn--danger"
               [disabled]="busy()"
               (click)="trashRequested.emit(mail().id)"
             >
+              <lucide-icon [img]="icons.trash" [size]="17" aria-hidden="true" />
               Удалить
             </button>
           } @else {
@@ -64,7 +65,7 @@
             </button>
             <button
               type="button"
-              class="mail-view__action-btn"
+              class="mail-view__action-btn mail-view__action-btn--danger"
               [disabled]="busy()"
               (click)="deleteRequested.emit(mail().id)"
             >
@@ -88,14 +89,12 @@
       </time>
     </div>
 
+    @if (mail().inReplyToId) {
+      <app-mail-original [mail]="originalMail()" (openRequested)="originalRequested.emit($event)" />
+    }
+
     <h1 class="mail-view__subject" id="mail-subject">
-      @if (mail().inReplyToId; as replyId) {
-        <button type="button" (click)="originalRequested.emit(replyId)">
-          {{ mail().subject }}
-        </button>
-      } @else {
-        {{ mail().subject }}
-      }
+      {{ mail().subject || '(Без темы)' }}
     </h1>
     @if (mail().scheduledAt; as scheduledAt) {
       <p class="mail-view__schedule-status">
@@ -118,11 +117,11 @@
     }
 
     <div class="mail-view__sender">
-      <img
-        [src]="mail().sender.avatarUrl ?? 'images/user.png'"
-        [alt]="mail().sender.name"
-        class="mail-view__user"
-      />
+      @if (mail().sender.avatarUrl; as avatarUrl) {
+        <img [src]="avatarUrl" alt="" class="mail-view__user" />
+      } @else {
+        <span class="mail-view__user" aria-hidden="true">{{ mail().sender.initials }}</span>
+      }
       <div class="mail-view__sender-info">
         <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
 
@@ -153,36 +152,7 @@
     </div>
   }
 
-  <article class="mail-view__body">
-    <aside class="mail-view__summary" aria-label="Краткая суть письма">
-      <p><strong>Суть:</strong> {{ mail().summary }}</p>
-    </aside>
-
-    <div class="mail-view__text">
-      @for (paragraph of paragraphs(); track $index) {
-        <p>
-          @for (segment of paragraph; track $index) {
-            @if (segment.url; as url) {
-              <a [href]="url" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
-            } @else {
-              {{ segment.text }}
-            }
-          }
-        </p>
-      }
-    </div>
-    @if (mail().attachments?.length) {
-      <ul class="mail-view__attachments" aria-label="Вложения">
-        @for (attachment of mail().attachments; track attachment.id) {
-          <li>
-            <a [href]="attachmentUrl(attachment.id)" [attr.download]="attachment.name">{{
-              attachment.name
-            }}</a>
-          </li>
-        }
-      </ul>
-    }
-  </article>
+  <app-mail-body [mail]="mail()" />
 
   @if (!mail().scheduledAt) {
     <footer class="mail-view__footer">

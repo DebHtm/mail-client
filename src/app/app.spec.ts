@@ -55,7 +55,7 @@ describe('App routing', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
-    expect(root.querySelector('.user-email')?.textContent).toBe(profile.email);
+    expect(root.querySelector('.mail-header__email')?.textContent).toBe(profile.email);
     expect(root.querySelector('.sidebar__link--active')?.textContent).toContain('Корзина');
     http.verify();
   });
@@ -72,8 +72,26 @@ describe('App routing', () => {
     expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(returnUrl);
     expect(root.querySelector('app-mail-layout')).toBeNull();
     http.expectNone('http://localhost:3001/emails');
-    root.querySelector<HTMLButtonElement>('.switch-mode')!.click();
+
+    root.querySelector<HTMLAnchorElement>('.auth-form__link--recovery')!.click();
+    await fixture.whenStable();
     fixture.detectChanges();
+    expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(returnUrl);
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Помощь со входом');
+
+    root.querySelector<HTMLAnchorElement>('.auth-help__back')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+
+    const passwordInput = root.querySelector<HTMLInputElement>('#auth-password')!;
+    root.querySelector<HTMLButtonElement>('.auth-form__visibility')!.click();
+    fixture.detectChanges();
+    expect(passwordInput.type).toBe('text');
+
+    root.querySelector<HTMLButtonElement>('.auth-form__footer button')!.click();
+    fixture.detectChanges();
+    expect(passwordInput.type).toBe('password');
 
     const password = 'a valid test passphrase';
     submitCredentials(root, profile.email, password);
@@ -97,9 +115,9 @@ describe('App routing', () => {
     http.expectOne('http://localhost:3001/spaces').flush([]);
     await fixture.whenStable();
     expect(router.url).toBe(returnUrl);
-    expect(root.querySelector('.user-email')?.textContent).toBe(profile.email);
+    expect(root.querySelector('.mail-header__email')?.textContent).toBe(profile.email);
 
-    root.querySelector<HTMLButtonElement>('.logout')!.click();
+    root.querySelector<HTMLButtonElement>('.mail-header__logout')!.click();
     const logout = http.expectOne({ method: 'POST', url: `${authUrl}/logout` });
     expect(logout.request.withCredentials).toBe(true);
     logout.flush(null, { status: 204, statusText: 'No Content' });
@@ -150,7 +168,7 @@ describe('App routing', () => {
 
       await vi.advanceTimersByTimeAsync(15_000);
       const pendingRefresh = http.expectOne(emails);
-      root.querySelector<HTMLButtonElement>('.logout')!.click();
+      root.querySelector<HTMLButtonElement>('.mail-header__logout')!.click();
       http.expectOne(`${authUrl}/logout`).flush(null, { status: 204, statusText: 'No Content' });
       await fixture.whenStable();
       expect(router.url).toBe('/login');
@@ -224,7 +242,7 @@ describe('App routing', () => {
     http.expectOne('http://localhost:3001/emails').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(root.querySelector('.user-email')?.textContent).toBe(nextProfile.email);
+    expect(root.querySelector('.mail-header__email')?.textContent).toBe(nextProfile.email);
     expect(root.textContent).not.toContain('Private A');
     http.verify();
   });

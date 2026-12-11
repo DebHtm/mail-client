@@ -1,14 +1,14 @@
-<header>
-  <div class="logoblock">
-    <a href="/" class="logo">
-      <img src="images/logo.png" alt="logo" />
-    </a>
-    <h2 class="logoH">Mail</h2>
-  </div>
-  <div class="input-wrapper">
+<header class="mail-header">
+  <a class="mail-header__brand" href="/" aria-label="Mail, к списку писем">
+    <span class="mail-header__mark">
+      <lucide-icon [img]="icons.mail" [size]="22" aria-hidden="true" />
+    </span>
+    Mail
+  </a>
+
+  <div class="mail-header__search" role="search">
     <lucide-icon
-      class="icon"
-      name="mail-search"
+      class="mail-header__search-icon"
       [img]="icons.search"
       [size]="20"
       aria-hidden="true"
@@ -18,21 +18,27 @@
       type="search"
       placeholder="Поиск писем в текущей папке"
       aria-label="Поиск писем в текущей папке"
-      class="input"
+      class="mail-header__search-input"
       [value]="searchQuery()"
       (input)="searchChanged.emit(searchInput.value)"
     />
     <lucide-icon
-      class="icon"
-      name="sliders-vertical"
+      class="mail-header__search-icon"
       [img]="icons.filters"
-      [size]="20"
+      [size]="18"
       aria-hidden="true"
     />
   </div>
-  <div class="user">
-    <span class="user-email" [title]="email()">{{ email() }}</span>
-    <button type="button" class="logout" [disabled]="loggingOut()" (click)="logoutRequested.emit()">
+  <div class="mail-header__account">
+    <span class="mail-header__badge">
+      <span class="mail-header__email" [title]="email()">{{ email() }}</span>
+    </span>
+    <button
+      type="button"
+      class="mail-header__logout"
+      [disabled]="loggingOut()"
+      (click)="logoutRequested.emit()"
+    >
       {{ loggingOut() ? 'Выходим…' : 'Выйти' }}
     </button>
   </div>

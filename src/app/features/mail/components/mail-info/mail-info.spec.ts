@@ -3,6 +3,46 @@ import { MailInfo } from './mail-info';
 import { makeMail, TEST_SPACE } from '../../testing/mail-fixtures';
 
 describe('MailInfo actions', () => {
+  it('lists unique web links and renders attachment metadata and download addresses', async () => {
+    await TestBed.configureTestingModule({ imports: [MailInfo] }).compileComponents();
+    const fixture = TestBed.createComponent(MailInfo);
+    const url = 'https://example.com/projects';
+    fixture.componentRef.setInput(
+      'mail',
+      makeMail({
+        body: ['Guide, again and unsafe'],
+        links: [
+          { start: 0, end: 5, url },
+          { start: 7, end: 12, url },
+          { start: 17, end: 23, url: 'javascript:void(0)' },
+        ],
+        attachments: [
+          { id: 'pdf-1', name: 'Report.PDF', size: 142_000 },
+          { id: 'notes-2', name: 'Notes.txt', size: 800 },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.mail-body__inline-link')).toHaveLength(2);
+    const cards = root.querySelectorAll<HTMLAnchorElement>(
+      '[aria-labelledby="mail-links-title"] a',
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0].href).toBe(url);
+    expect(cards[0].rel).toBe('noopener noreferrer');
+    expect(cards[0].textContent).toContain('Guide');
+    const files = root.querySelectorAll<HTMLAnchorElement>('.mail-body__attachment-list a');
+    expect(files).toHaveLength(2);
+    expect(files[0].textContent).toContain('PDF · 142 КБ');
+    expect(files[0].download).toBe('Report.PDF');
+    expect(files[0].href).toBe('http://localhost:3001/emails/mail-1/attachments/pdf-1');
+    expect(root.querySelector<HTMLAnchorElement>('.mail-body__download-all')?.href).toBe(
+      'http://localhost:3001/emails/mail-1/attachments',
+    );
+  });
+
   it('displays the assigned space when the catalog arrives after the email', async () => {
     await TestBed.configureTestingModule({ imports: [MailInfo] }).compileComponents();
     const fixture = TestBed.createComponent(MailInfo);

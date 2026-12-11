@@ -1,0 +1,52 @@
+@use '../../../styles/controls' as controls;
+@use '../../../styles/tokens' as t;
+
+.auth-help {
+  &__steps {
+    display: grid;
+    gap: t.$spacing-3;
+    margin: 0;
+    padding-inline-start: t.$spacing-5;
+
+    li::marker {
+      color: var(--auth-accent);
+      font-weight: t.$font-weight-semibold;
+    }
+  }
+
+  &__recovery {
+    margin-block: t.$spacing-6 t.$spacing-4;
+    padding: t.$spacing-4;
+    border-radius: t.$radius-md;
+    background: t.$primary-soft;
+
+    h2 {
+      margin: 0 0 t.$spacing-1;
+      font-size: t.$font-size-lg;
+    }
+
+    p {
+      margin: 0;
+      color: var(--auth-text-secondary);
+    }
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: controls.$button-height-md;
+    border-radius: t.$radius-xs;
+    color: var(--auth-accent);
+    font-weight: t.$font-weight-semibold;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--auth-accent-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--auth-focus);
+      outline-offset: 3px;
+    }
+  }
+}

@@ -1,0 +1,110 @@
+<article class="mail-body">
+  @if (mail().summary.trim()) {
+    <aside class="mail-body__summary" aria-labelledby="mail-summary-title">
+      <lucide-icon [img]="icons.summary" [size]="17" aria-hidden="true" />
+      <div>
+        <h2 id="mail-summary-title">Суть письма</h2>
+        <p>{{ mail().summary }}</p>
+      </div>
+    </aside>
+  }
+
+  <div class="mail-body__text">
+    @for (paragraph of paragraphs(); track $index) {
+      <p>
+        @for (segment of paragraph; track $index) {
+          @if (segment.url; as url) {
+            <a class="mail-body__inline-link" [href]="url" target="_blank" rel="noopener noreferrer"
+              >{{ segment.text }}
+              <lucide-icon [img]="icons.external" [size]="14" aria-hidden="true"
+            /></a>
+          } @else {
+            {{ segment.text }}
+          }
+        }
+      </p>
+    }
+  </div>
+  @if (links().length) {
+    <section class="mail-body__resources" aria-labelledby="mail-links-title">
+      <h2 id="mail-links-title" class="mail-body__resources-heading">
+        <lucide-icon [img]="icons.link" [size]="18" aria-hidden="true" />
+        Ссылки в письме
+      </h2>
+      <ul class="mail-body__resource-list">
+        @for (link of links(); track link.url) {
+          <li>
+            <a
+              class="reader-card mail-body__resource"
+              [href]="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="reader-card__icon reader-card__icon--link">
+                <lucide-icon [img]="icons.code" [size]="20" aria-hidden="true" />
+              </span>
+              <span class="reader-card__content">
+                <span class="reader-card__title">{{ link.label }}</span>
+                <span class="mail-body__card-detail">{{ link.address }}</span>
+              </span>
+              <span class="reader-card__action" aria-hidden="true">
+                Открыть
+                <lucide-icon [img]="icons.external" [size]="15" aria-hidden="true" />
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (attachments().length) {
+    <section class="mail-body__resources" aria-labelledby="mail-attachments-title">
+      <div class="mail-body__resources-header">
+        <h2 id="mail-attachments-title" class="mail-body__resources-heading">
+          <lucide-icon [img]="icons.paperclip" [size]="18" aria-hidden="true" />
+          Вложения
+        </h2>
+        <span class="mail-body__attachment-count">{{ attachmentCount() }}</span>
+        @if (attachments().length > 1) {
+          <a class="mail-body__download-all" [href]="attachmentsUrl()" download="attachments.zip">
+            <lucide-icon [img]="icons.download" [size]="16" aria-hidden="true" />
+            Скачать все
+          </a>
+        }
+      </div>
+      <ul class="mail-body__resource-list mail-body__attachment-list">
+        @for (attachment of attachments(); track attachment.id) {
+          <li>
+            <a
+              class="reader-card mail-body__resource"
+              [href]="attachmentUrl(attachment.id)"
+              [attr.download]="attachment.name"
+              [attr.aria-label]="'Скачать ' + attachment.name + ', ' + attachment.displaySize"
+              [title]="attachment.name"
+            >
+              <span
+                class="reader-card__icon"
+                [class.reader-card__icon--pdf]="attachment.extension === 'PDF'"
+              >
+                <lucide-icon [img]="icons.file" [size]="20" aria-hidden="true" />
+              </span>
+              <span class="reader-card__content">
+                <span class="reader-card__title">{{ attachment.name }}</span>
+                <span class="mail-body__card-detail">
+                  {{ attachment.extension ? attachment.extension + ' · ' : ''
+                  }}{{ attachment.displaySize }}
+                </span>
+              </span>
+              <lucide-icon
+                class="mail-body__download-icon"
+                [img]="icons.download"
+                [size]="18"
+                aria-hidden="true"
+              />
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</article>

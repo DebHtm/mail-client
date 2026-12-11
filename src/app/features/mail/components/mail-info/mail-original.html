@@ -1,0 +1,34 @@
+@let original = mail();
+<div class="reader-card">
+  <span class="reader-card__icon reader-card__icon--reply">
+    <lucide-icon [img]="icons.reply" [size]="20" aria-hidden="true" />
+  </span>
+  <div class="reader-card__content">
+    <div class="mail-original__meta">
+      <strong>Ответ на письмо</strong>
+      @if (original) {
+        <span class="mail-original__details">
+          {{ original.sender.name }}
+          <span aria-hidden="true">·</span>
+          <time [attr.datetime]="original.createdAt">
+            {{ original.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+          </time>
+        </span>
+      }
+    </div>
+    <span class="reader-card__title">
+      {{ original ? original.subject || '(Без темы)' : 'Исходное письмо недоступно' }}
+    </span>
+  </div>
+  @if (original) {
+    <button
+      type="button"
+      class="reader-card__action mail-original__open"
+      aria-label="Перейти к исходному письму"
+      (click)="openRequested.emit(original.id)"
+    >
+      Перейти
+      <lucide-icon [img]="icons.arrow" [size]="16" aria-hidden="true" />
+    </button>
+  }
+</div>

@@ -1,0 +1,22 @@
+<app-auth-layout
+  heading="Помощь со входом"
+  description="Проверьте данные аккаунта, если не получается войти в почту."
+  [isHelpPage]="true"
+>
+  <ol class="auth-help__steps">
+    <li>Введите полный email, который указали при создании аккаунта.</li>
+    <li>Введите пароль. Проверьте раскладку клавиатуры и клавишу Caps Lock.</li>
+    <li>Нажмите «Войти». Если сервер недоступен, попробуйте ещё раз через несколько минут.</li>
+  </ol>
+
+  <section class="auth-help__recovery" aria-labelledby="auth-recovery-title">
+    <h2 id="auth-recovery-title">Забыли пароль?</h2>
+    <p>
+      Проверьте сохранённые пароли в браузере или менеджере паролей. Сброс пароля пока недоступен.
+    </p>
+  </section>
+
+  <a class="auth-help__back" routerLink="/login" queryParamsHandling="preserve"
+    >Вернуться ко входу</a
+  >
+</app-auth-layout>

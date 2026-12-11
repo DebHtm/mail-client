@@ -1,0 +1,58 @@
+@use '../../../../../styles/tokens' as t;
+@use './reader-card' as *;
+
+:host {
+  display: block;
+  margin-bottom: t.$spacing-7;
+}
+
+.mail-original__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 t.$spacing-2;
+  color: $reader-text-secondary;
+  font-size: t.$font-size-base;
+
+  strong {
+    color: $reader-accent;
+  }
+
+  time {
+    font-family: t.$font-monospace;
+    white-space: nowrap;
+  }
+}
+
+.mail-original__details {
+  overflow-wrap: anywhere;
+}
+
+.mail-original__details > span {
+  margin-inline: t.$spacing-1;
+}
+
+.mail-original__open {
+  cursor: pointer;
+
+  &:hover {
+    border-color: t.$primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$primary;
+    outline-offset: 3px;
+  }
+}
+
+@container (max-width: 25rem) {
+  .reader-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .mail-original__open {
+    grid-column: 2;
+    justify-self: end;
+  }
+}

@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { strFromU8, unzipSync } from 'fflate';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import request from 'supertest';
@@ -70,7 +71,9 @@ describeWithDatabase('Composer tools (e2e)', () => {
       .set('Origin', origin)
       .send({ email, password })
       .expect(200);
-    const [cookie] = login.headers['set-cookie'] as string[];
+    const setCookie = login.headers['set-cookie'];
+    const cookie = Array.isArray(setCookie) ? setCookie[0] : setCookie;
+    if (!cookie) throw new Error('Login did not return a session cookie');
     return { Cookie: cookie.split(';')[0], Origin: origin };
   }
 
@@ -131,6 +134,24 @@ describeWithDatabase('Composer tools (e2e)', () => {
       .get(`/emails/${draft.id}/attachments/${report.id}`)
       .set(second)
       .expect(404);
+    await client().get(`/emails/${draft.id}/attachments`).expect(401);
+    await client()
+      .get(`/emails/${draft.id}/attachments`)
+      .set(second)
+      .expect(404);
+    const archive = await client()
+      .get(`/emails/${draft.id}/attachments`)
+      .set(first)
+      .responseType('blob')
+      .expect('Content-Type', 'application/zip')
+      .expect('Content-Disposition', 'attachment; filename="attachments.zip"')
+      .expect(200);
+    const files = unzipSync(archive.body as Buffer);
+    expect(Object.keys(files)).toEqual(['отчёт.txt', 'discard.txt']);
+    expect(Object.values(files).map((file) => strFromU8(file))).toEqual([
+      'report',
+      'discard',
+    ]);
     const due = new Date(Date.now() + 60_000).toISOString();
     await client()
       .patch(`/emails/${draft.id}/draft`)

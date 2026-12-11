@@ -1,13 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Eye, EyeOff, LockKeyhole, LucideAngularModule, Mail } from 'lucide-angular';
+import { AuthLayout } from './auth-layout';
 import { mailDestination } from './auth-navigation';
 import { AuthSession } from './auth-session';
 
 @Component({
   selector: 'app-auth-page',
-  imports: [ReactiveFormsModule],
+  imports: [AuthLayout, LucideAngularModule, ReactiveFormsModule, RouterLink],
   templateUrl: './auth-page.html',
   styleUrl: './auth-page.scss',
 })
@@ -17,6 +19,8 @@ export class AuthPage {
   private readonly router = inject(Router);
 
   protected readonly registering = signal(false);
+  protected readonly passwordVisible = signal(false);
+  protected readonly icons = { email: Mail, lock: LockKeyhole, show: Eye, hide: EyeOff };
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly registered = signal(false);
@@ -35,7 +39,7 @@ export class AuthPage {
     this.registering.update((value) => !value);
     this.registered.set(false);
     this.error.set(null);
-    this.form.controls.password.reset();
+    this.resetPassword();
   }
 
   protected async retrySession(): Promise<void> {
@@ -59,7 +63,7 @@ export class AuthPage {
       if (this.registering()) {
         await this.session.register(credentials);
         this.registering.set(false);
-        this.form.controls.password.reset();
+        this.resetPassword();
         this.registered.set(true);
       } else {
         await this.session.login(credentials);
@@ -70,6 +74,11 @@ export class AuthPage {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  private resetPassword(): void {
+    this.passwordVisible.set(false);
+    this.form.controls.password.reset();
   }
 
   private openMail(): Promise<boolean> {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { MailLayout } from './mail-layout';
 import { MailComposer } from '../../components/mail-composer/mail-composer';
@@ -14,7 +14,7 @@ import type { Mail } from '../../models/mail';
 import { vi } from 'vitest';
 
 describe('MailLayout workflows', () => {
-  async function setup(mail: Mail) {
+  async function setup(mail: Mail, additionalMails: readonly Mail[] = []) {
     await TestBed.configureTestingModule({
       imports: [MailLayout],
       providers: [
@@ -34,12 +34,29 @@ describe('MailLayout workflows', () => {
     const fixture = TestBed.createComponent(MailLayout);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:3001/emails').flush([mail]);
+    http.expectOne('http://localhost:3001/emails').flush([mail, ...additionalMails]);
     http.expectOne('http://localhost:3001/spaces').flush([TEST_SPACE]);
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, http };
   }
+
+  it('shows the original subject and opens it in its own folder', async () => {
+    const original = makeMail({ id: 'original-1', folder: 'archive', subject: 'Original subject' });
+    const reply = makeMail({ inReplyToId: original.id, folder: 'sent', subject: 'Reply subject' });
+    const { fixture, http } = await setup(reply, [original]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('#mail-subject')?.textContent?.trim()).toBe(reply.subject);
+    const card = root.querySelector<HTMLElement>('app-mail-original')!;
+    expect(card.textContent).toContain(original.subject);
+    card.querySelector('button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/mail', original.id], {
+      queryParams: { folder: original.folder },
+    });
+    http.verify();
+  });
 
   it('prefills a draft, patches the same ID and closes only after success', async () => {
     const draft = makeMail({

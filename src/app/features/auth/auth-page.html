@@ -1,83 +1,125 @@
-<main class="auth-shell">
-  <section class="auth-panel" aria-labelledby="auth-title">
-    <img class="auth-logo" src="images/logo.png" alt="" />
-    <h1 id="auth-title">{{ registering() ? 'Создать аккаунт' : 'Войти в почту' }}</h1>
+<app-auth-layout
+  [heading]="registering() ? 'Создать аккаунт' : 'Войти в почту'"
+  [description]="
+    registering()
+      ? 'Введите адрес электронной почты и придумайте пароль для нового аккаунта.'
+      : 'Введите адрес электронной почты и пароль от вашего аккаунта'
+  "
+>
+  @if (session.restoreFailed()) {
+    <div class="auth-form__notice" role="alert">
+      Не удалось проверить текущий сеанс.
+      <button
+        type="button"
+        class="auth-form__link"
+        (click)="retrySession()"
+        [disabled]="submitting() || session.restoring()"
+      >
+        Повторить
+      </button>
+    </div>
+  }
 
-    @if (session.restoreFailed()) {
-      <div class="notice" role="alert">
-        Не удалось проверить текущий сеанс.
+  @if (registered()) {
+    <p class="auth-form__notice" role="status">Аккаунт создан. Войдите с новым паролем.</p>
+  }
+
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="auth-form__field">
+      <label class="auth-form__label" for="auth-email">Email</label>
+      <div class="auth-form__control">
+        <lucide-icon [img]="icons.email" [size]="20" aria-hidden="true" />
+        <input
+          id="auth-email"
+          class="auth-form__input"
+          type="email"
+          autocomplete="username"
+          placeholder="name@pochta.ua"
+          formControlName="email"
+          [readOnly]="submitting()"
+          [attr.aria-invalid]="
+            form.controls.email.touched && form.controls.email.invalid ? true : null
+          "
+          [attr.aria-describedby]="
+            form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
+          "
+        />
+      </div>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="auth-form__message auth-form__message--error" id="email-error">
+          Укажите корректный email.
+        </p>
+      }
+    </div>
+
+    <div class="auth-form__field">
+      <div class="auth-form__field-header">
+        <label class="auth-form__label" for="auth-password">Пароль</label>
+        @if (!registering()) {
+          <a
+            class="auth-form__link auth-form__link--recovery"
+            routerLink="/login/help"
+            queryParamsHandling="preserve"
+          >
+            Забыли пароль?
+          </a>
+        }
+      </div>
+      <div class="auth-form__control">
+        <lucide-icon [img]="icons.lock" [size]="20" aria-hidden="true" />
+        <input
+          id="auth-password"
+          class="auth-form__input"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
+          placeholder="От 15 до 128 символов"
+          formControlName="password"
+          [readOnly]="submitting()"
+          [attr.aria-invalid]="
+            form.controls.password.touched && form.controls.password.invalid ? true : null
+          "
+          aria-describedby="password-hint"
+        />
         <button
+          class="auth-form__visibility"
           type="button"
-          class="text-button"
-          (click)="retrySession()"
-          [disabled]="submitting()"
+          [attr.aria-label]="passwordVisible() ? 'Скрыть пароль' : 'Показать пароль'"
+          aria-controls="auth-password"
+          (click)="passwordVisible.set(!passwordVisible())"
         >
-          Повторить
+          <lucide-icon
+            [img]="passwordVisible() ? icons.hide : icons.show"
+            [size]="20"
+            aria-hidden="true"
+          />
         </button>
       </div>
-    }
-
-    @if (registered()) {
-      <p class="notice" role="status">Аккаунт создан. Войдите с новым паролем.</p>
-    }
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <label for="auth-email">Email</label>
-      <input
-        id="auth-email"
-        type="email"
-        autocomplete="username"
-        formControlName="email"
-        [readOnly]="submitting()"
-        [attr.aria-invalid]="
-          form.controls.email.touched && form.controls.email.invalid ? true : null
-        "
-        [attr.aria-describedby]="
-          form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
-        "
-      />
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="error" id="email-error">Укажите корректный email.</p>
-      }
-
-      <label for="auth-password">Пароль</label>
-      <input
-        id="auth-password"
-        type="password"
-        [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
-        formControlName="password"
-        [readOnly]="submitting()"
-        [attr.aria-invalid]="
-          form.controls.password.touched && form.controls.password.invalid ? true : null
-        "
-        [attr.aria-describedby]="
-          registering() || (form.controls.password.touched && form.controls.password.invalid)
-            ? 'password-hint'
-            : null
-        "
-      />
       @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="error" id="password-hint">Введите пароль от 15 до 128 символов.</p>
-      } @else if (registering()) {
-        <p class="hint" id="password-hint">От 15 до 128 символов.</p>
+        <p class="auth-form__message auth-form__message--error" id="password-hint">
+          Введите пароль от 15 до 128 символов.
+        </p>
+      } @else {
+        <p class="auth-form__message" id="password-hint">Минимум 15 символов, максимум 128</p>
       }
+    </div>
 
-      @if (error(); as message) {
-        <p class="error" role="alert">{{ message }}</p>
-      }
-
-      <button class="submit-button" type="submit" [disabled]="submitting() || session.restoring()">
-        {{ submitting() ? 'Подождите…' : registering() ? 'Создать аккаунт' : 'Войти' }}
-      </button>
-    </form>
+    @if (error(); as message) {
+      <p class="auth-form__message auth-form__message--error" role="alert">{{ message }}</p>
+    }
 
     <button
-      class="text-button switch-mode"
-      type="button"
-      (click)="switchMode()"
-      [disabled]="submitting()"
+      class="auth-form__submit"
+      type="submit"
+      [disabled]="submitting() || session.restoring()"
     >
-      {{ registering() ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт' }}
+      {{ submitting() ? 'Подождите…' : registering() ? 'Создать аккаунт' : 'Войти' }}
     </button>
-  </section>
-</main>
+  </form>
+
+  <div class="auth-form__footer">
+    <span>{{ registering() ? 'Уже есть аккаунт?' : 'Нет аккаунта?' }}</span>
+    <button type="button" class="auth-form__link" (click)="switchMode()" [disabled]="submitting()">
+      {{ registering() ? 'Войти' : 'Создать аккаунт' }}
+    </button>
+  </div>
+</app-auth-layout>

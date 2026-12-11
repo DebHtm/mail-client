@@ -1,6 +1,8 @@
 @use '../../../../../styles/controls' as controls;
 @use '../../../../../styles/tokens' as t;
 
+@use './reader-tokens' as *;
+
 .mail-view__error {
   color: t.$danger;
   font-size: t.$font-size-sm;
@@ -25,7 +27,7 @@
     padding: t.$spacing-2 t.$spacing-3;
     border: 1px solid t.$border-strong;
     border-radius: t.$radius-sm;
-    background: t.$surface;
+    background: $reader-surface;
     color: t.$text-primary;
     font: inherit;
 
@@ -42,12 +44,15 @@
 }
 
 .mail-view__user {
-  display: block;
+  display: grid;
+  place-items: center;
   width: controls.$avatar-lg;
   height: controls.$avatar-lg;
   flex-shrink: 0;
   border-radius: t.$radius-full;
-  background-color: t.$primary-light;
+  background-color: $reader-accent;
+  color: t.$text-inverse;
+  font-weight: t.$font-weight-bold;
   object-fit: cover;
 }
 
@@ -58,6 +63,7 @@
 }
 
 .mail-view {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: t.$spacing-6;
@@ -65,6 +71,7 @@
   min-width: 0;
   min-height: 720px;
   padding: t.$spacing-8;
+  border: 1px solid $reader-border;
   border-radius: t.$radius-2xl;
   background: t.$surface;
   color: t.$text-primary;
@@ -77,6 +84,8 @@
   flex-wrap: wrap;
   gap: t.$spacing-4;
   margin-bottom: t.$spacing-6;
+  padding-bottom: t.$spacing-5;
+  border-bottom: 1px solid t.$border;
 }
 
 .mail-view__actions,
@@ -100,9 +109,9 @@
 
 .mail-view__action-btn,
 .mail-view__chip {
-  min-height: controls.$button-height-lg;
-  padding: t.$spacing-3 t.$spacing-4;
-  border: 1px solid t.$border;
+  min-height: controls.$button-height-md;
+  padding: t.$spacing-2 t.$spacing-4;
+  border: 1px solid $reader-border;
   border-radius: t.$radius-md;
   background: t.$surface;
   color: t.$text-primary;
@@ -118,10 +127,22 @@
   }
 }
 
+.mail-view__action-btn--danger {
+  color: #b51d2a;
+
+  &:hover {
+    background: t.$danger-light;
+  }
+}
+
 .mail-view__date,
 .mail-view__meta {
-  color: t.$text-secondary;
+  color: $reader-text-secondary;
   font-size: t.$font-size-base;
+}
+
+.mail-view__date {
+  font-family: t.$font-monospace;
 }
 
 .mail-view__subject {
@@ -152,41 +173,6 @@
   font-weight: t.$font-weight-bold;
 }
 
-.mail-view__body {
-  min-width: 0;
-  font-size: t.$font-size-lg;
-  overflow-wrap: anywhere;
-}
-
-.mail-view__summary {
-  margin-bottom: t.$spacing-6;
-  padding: t.$spacing-4 t.$spacing-5;
-  border-radius: t.$radius-lg;
-  background: t.$primary-light;
-  color: t.$primary-active;
-
-  p {
-    margin: 0;
-  }
-
-  strong {
-    font-weight: t.$font-weight-medium;
-  }
-}
-
-.mail-view__text {
-  line-height: t.$line-height-relaxed;
-  white-space: pre-wrap;
-
-  p {
-    margin: 0 0 t.$spacing-4;
-  }
-
-  p:last-child {
-    margin-bottom: 0;
-  }
-}
-
 .mail-view__schedule-status {
   color: t.$primary-active;
 }
@@ -199,6 +185,10 @@
   padding-top: t.$spacing-8;
 }
 
+.mail-view__quick-replies:empty {
+  display: none;
+}
+
 .mail-view__chip {
   border-radius: t.$radius-full;
   padding-inline: t.$spacing-5;
@@ -209,8 +199,9 @@
   align-items: center;
   gap: t.$spacing-3;
   padding: t.$spacing-2;
-  border: 1px solid t.$border-strong;
+  border: 1px solid $reader-border;
   border-radius: t.$radius-xl;
+  background: $reader-surface;
 
   &:focus-within {
     border-color: t.$primary;
@@ -250,7 +241,7 @@
   padding: t.$spacing-3 t.$spacing-6;
   border: 0;
   border-radius: t.$radius-lg;
-  background: t.$primary;
+  background: $reader-accent;
   color: t.$text-inverse;
   font-weight: t.$font-weight-semibold;
   cursor: pointer;
@@ -265,7 +256,7 @@
   }
 }
 
-button:focus-visible {
+:is(button, a):focus-visible {
   outline: 2px solid t.$primary;
   outline-offset: 3px;
 }

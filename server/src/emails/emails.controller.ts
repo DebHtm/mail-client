@@ -93,6 +93,22 @@ export class EmailsController {
     return new StreamableFile(attachment.content);
   }
 
+  @Get(':id/attachments')
+  async downloadAttachments(
+    @Req() request: SessionRequest,
+    @Param('id') id: string,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const archive = await this.emails.downloadAttachments(
+      request.sessionUser.id,
+      id,
+    );
+    response.attachment('attachments.zip');
+    response.type('application/zip');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    return new StreamableFile(archive);
+  }
+
   @Post()
   @UseGuards(AuthOriginGuard)
   @UseInterceptors(ComposeFiles)
