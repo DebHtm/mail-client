@@ -227,7 +227,7 @@ configureApp и проверяют реальные HTTP-ответы, CORS и D
 Им не нужен запущенный сервер на порту 3001. Тесты пространств и писем используют реальный PostgreSQL. Примените миграции к тестовой базе и укажите её адрес в `SPACES_TEST_DATABASE_URL`.
 
 ```bash
-node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-e2e.json --runInBand spaces.e2e-spec.ts
+node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-e2e.json --runInBand spaces.e2e-spec.ts composer.e2e-spec.ts
 ```
 
 ## Почтовый ящик
@@ -235,3 +235,13 @@ node --experimental-vm-modules node_modules/jest/bin/jest.js --config test/jest-
 `GET /emails` и `GET /emails/:id` возвращают письма текущего аккаунта. `POST /emails` создаёт черновик или отправленное письмо, `POST /emails/:id/replies` создаёт ответ. `PATCH /emails/:id/draft` сохраняет или отправляет существующий черновик, сохраняя ID. Остальные действия выполняют `PATCH /emails/:id/space`, `/read`, `/folder`, `/trash` и `/restore`. `DELETE /emails/:id` окончательно удаляет письмо из корзины. Запросы чтения и записи требуют действующей сессии, запросы записи также требуют разрешённый `Origin`.
 
 При отправке нового письма, черновика или ответа сервер ищет зарегистрированного получателя по email и создаёт непрочитанную запись в его ящике. Неизвестный адрес возвращает `404`. Текущие ограничения и следующие проверки описаны в [этапе внутренней доставки](../docs/MIGRATION_PLAN.md#этап-3-внутренняя-доставка).
+
+`POST /emails` и `PATCH /emails/:id/draft` принимают JSON для обычных писем
+и `multipart/form-data` с полем `message` (тот же JSON) и повторяемым полем
+`files` для новых вложений. `attachmentIds` перечисляет вложения, которые
+остаются в черновике. Скачивание через `GET /emails/:id/attachments/:attachmentId`
+требует сессию владельца письма.
+
+Для запланированной отправки указывается `scheduledAt` в формате ISO 8601
+со смещением часового пояса. `PATCH /emails/:id/schedule` переносит время.
+`DELETE /emails/:id/schedule` отменяет отправку и возвращает письмо в черновики.

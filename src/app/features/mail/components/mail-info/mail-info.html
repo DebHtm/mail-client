@@ -2,64 +2,85 @@
   <header class="mail-view__header">
     <div class="mail-view__toolbar">
       <div class="mail-view__actions" role="group" aria-label="Действия с письмом">
-        @if (mail().folder !== 'snoozed' && mail().folder !== 'trash') {
+        @if (mail().scheduledAt; as scheduledAt) {
+          @if (!mail().scheduleFailed) {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="schedulePicker.set(true)"
+            >
+              Перенести отправку
+            </button>
+          }
           <button
             type="button"
             class="mail-view__action-btn"
             [disabled]="busy()"
-            (click)="folderChanged.emit('snoozed')"
+            (click)="cancelScheduleRequested.emit()"
           >
-            <lucide-icon [img]="icons.snoozed" [size]="20" aria-hidden="true" />
-            Отложить
-          </button>
-        }
-        @if (mail().folder !== 'archive' && mail().folder !== 'trash') {
-          <button
-            type="button"
-            class="mail-view__action-btn"
-            [disabled]="busy()"
-            (click)="folderChanged.emit('archive')"
-          >
-            <lucide-icon [img]="icons.archive" [size]="20" aria-hidden="true" />
-            В архив
-          </button>
-        }
-        @if (mail().folder !== 'trash') {
-          <button
-            type="button"
-            class="mail-view__action-btn"
-            [disabled]="busy()"
-            (click)="trashRequested.emit(mail().id)"
-          >
-            Удалить
+            {{ mail().scheduleFailed ? 'Вернуть в черновики' : 'Отменить отправку' }}
           </button>
         } @else {
-          <button
-            type="button"
-            class="mail-view__action-btn"
-            [disabled]="busy()"
-            (click)="restoreRequested.emit(mail().id)"
-          >
-            Восстановить
-          </button>
-          <button
-            type="button"
-            class="mail-view__action-btn"
-            [disabled]="busy()"
-            (click)="deleteRequested.emit(mail().id)"
-          >
-            Удалить полностью
-          </button>
-        }
-        @if (mail().folder === 'drafts') {
-          <button
-            type="button"
-            class="mail-view__action-btn"
-            [disabled]="busy()"
-            (click)="editRequested.emit()"
-          >
-            Редактировать
-          </button>
+          @if (mail().folder !== 'snoozed' && mail().folder !== 'trash') {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="folderChanged.emit('snoozed')"
+            >
+              <lucide-icon [img]="icons.snoozed" [size]="20" aria-hidden="true" />
+              Отложить
+            </button>
+          }
+          @if (mail().folder !== 'archive' && mail().folder !== 'trash') {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="folderChanged.emit('archive')"
+            >
+              <lucide-icon [img]="icons.archive" [size]="20" aria-hidden="true" />
+              В архив
+            </button>
+          }
+          @if (mail().folder !== 'trash') {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="trashRequested.emit(mail().id)"
+            >
+              Удалить
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="restoreRequested.emit(mail().id)"
+            >
+              Восстановить
+            </button>
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="deleteRequested.emit(mail().id)"
+            >
+              Удалить полностью
+            </button>
+          }
+          @if (mail().folder === 'drafts') {
+            <button
+              type="button"
+              class="mail-view__action-btn"
+              [disabled]="busy()"
+              (click)="editRequested.emit()"
+            >
+              Редактировать
+            </button>
+          }
         }
       </div>
       <time class="mail-view__date" [attr.datetime]="mail().createdAt">
@@ -76,6 +97,25 @@
         {{ mail().subject }}
       }
     </h1>
+    @if (mail().scheduledAt; as scheduledAt) {
+      <p class="mail-view__schedule-status">
+        @if (mail().scheduleFailed) {
+          Не отправлено. Получатель недоступен.
+        } @else {
+          Запланировано на
+          <time [attr.datetime]="scheduledAt">{{ scheduledAt | date: 'dd.MM.yyyy · HH:mm' }}</time>
+        }
+      </p>
+      @if (schedulePicker()) {
+        <app-mail-schedule-form
+          [scheduledAt]="scheduledAt"
+          [saving]="busy()"
+          confirmLabel="Перенести отправку"
+          (confirmed)="rescheduleRequested.emit($event)"
+          (dismissed)="schedulePicker.set(false)"
+        />
+      }
+    }
 
     <div class="mail-view__sender">
       <img
@@ -119,44 +159,65 @@
     </aside>
 
     <div class="mail-view__text">
-      @for (paragraph of mail().body; track $index) {
-        <p>{{ paragraph }}</p>
+      @for (paragraph of paragraphs(); track $index) {
+        <p>
+          @for (segment of paragraph; track $index) {
+            @if (segment.url; as url) {
+              <a [href]="url" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+            } @else {
+              {{ segment.text }}
+            }
+          }
+        </p>
       }
     </div>
+    @if (mail().attachments?.length) {
+      <ul class="mail-view__attachments" aria-label="Вложения">
+        @for (attachment of mail().attachments; track attachment.id) {
+          <li>
+            <a [href]="attachmentUrl(attachment.id)" [attr.download]="attachment.name">{{
+              attachment.name
+            }}</a>
+          </li>
+        }
+      </ul>
+    }
   </article>
 
-  <footer class="mail-view__footer">
-    <div class="mail-view__quick-replies" role="group" aria-label="Варианты быстрого ответа">
-      @for (reply of mail().quickReplies; track $index) {
-        <button type="button" class="mail-view__chip">{{ reply }}</button>
-      }
-    </div>
+  @if (!mail().scheduledAt) {
+    <footer class="mail-view__footer">
+      <div class="mail-view__quick-replies" role="group" aria-label="Варианты быстрого ответа">
+        @for (reply of mail().quickReplies; track $index) {
+          <button type="button" class="mail-view__chip">{{ reply }}</button>
+        }
+      </div>
 
-    @if (replyError(); as error) {
-      <p role="alert">{{ error }}</p>
-    }
-    <form
-      class="mail-view__reply-form"
-      id="reply-form"
-      [formGroup]="form"
-      (ngSubmit)="submitReply()"
-    >
-      <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
-      <input
-        id="reply-input"
-        type="text"
-        class="mail-view__input"
-        [placeholder]="'Ответ для ' + mail().sender.name"
-        autocomplete="off"
-        formControlName="body"
-      />
-      @if (form.controls.body.touched && form.controls.body.invalid) {
-        <p class="mail-view__error" role="alert">Напишите текст письма</p>
+      @if (replyError(); as error) {
+        <p role="alert">{{ error }}</p>
       }
-      <button type="submit" class="mail-view__submit-btn" [disabled]="replySaving()">
-        <lucide-icon [img]="icons.send" [size]="20" aria-hidden="true" />
-        Отправить
-      </button>
-    </form>
-  </footer>
+      <form
+        class="mail-view__reply-form"
+        id="reply-form"
+        [formGroup]="form"
+        (ngSubmit)="submitReply()"
+      >
+        <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
+        <input
+          id="reply-input"
+          type="text"
+          class="mail-view__input"
+          [placeholder]="'Ответ для ' + mail().sender.name"
+          autocomplete="off"
+          formControlName="body"
+        />
+        @if (form.controls.body.touched && form.controls.body.invalid) {
+          <p class="mail-view__error" role="alert">Напишите текст письма</p>
+        }
+        <button type="submit" class="mail-view__submit-btn" [disabled]="replySaving()">
+          <lucide-icon [img]="icons.send" [size]="20" aria-hidden="true" />
+          Отправить
+        </button>
+      </form>
+    </footer>
+  }
 </section>

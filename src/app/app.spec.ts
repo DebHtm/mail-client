@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -5,6 +6,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
+import { makeMail } from './features/mail/testing/mail-fixtures';
 
 describe('App routing', () => {
   const authUrl = 'http://localhost:3001/auth';
@@ -107,6 +109,60 @@ describe('App routing', () => {
     expect(root.querySelector('app-mail-layout')).toBeNull();
     expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
     http.verify();
+  });
+
+  it('updates the visible inbox and stops refreshing after logout', async () => {
+    const { fixture, root, router, http } = await setup();
+    const document = TestBed.inject(DOCUMENT);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      const emails = 'http://localhost:3001/emails';
+      const navigation = router.navigateByUrl('/mail');
+      const session = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+      session.flush(profile);
+      await navigation;
+      fixture.detectChanges();
+      http.expectOne(emails).flush([]);
+      http.expectOne('http://localhost:3001/spaces').flush([]);
+      await fixture.whenStable();
+
+      visibility.mockReturnValue('hidden');
+      await vi.advanceTimersByTimeAsync(15_000);
+      http.expectNone(emails);
+
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      const incoming = makeMail({ id: 'incoming', subject: 'New incoming mail', isRead: false });
+      http.expectOne(emails).flush([incoming]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(root.querySelector('.mail-card__subject')?.textContent).toBe(incoming.subject);
+
+      await vi.advanceTimersByTimeAsync(15_000);
+      const refresh = http.expectOne(emails);
+      await vi.advanceTimersByTimeAsync(15_000);
+      http.expectNone(emails);
+      refresh.flush(null, { status: 503, statusText: 'Service Unavailable' });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(root.querySelector('.mail-card__subject')?.textContent).toBe(incoming.subject);
+
+      await vi.advanceTimersByTimeAsync(15_000);
+      const pendingRefresh = http.expectOne(emails);
+      root.querySelector<HTMLButtonElement>('.logout')!.click();
+      http.expectOne(`${authUrl}/logout`).flush(null, { status: 204, statusText: 'No Content' });
+      await fixture.whenStable();
+      expect(router.url).toBe('/login');
+      expect(pendingRefresh.cancelled).toBe(true);
+      await vi.advanceTimersByTimeAsync(15_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      http.expectNone(emails);
+      http.verify();
+    } finally {
+      visibility.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it('allows retrying a failed session check without opening mail', async () => {

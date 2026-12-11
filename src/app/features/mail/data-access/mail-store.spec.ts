@@ -22,9 +22,7 @@ describe('MailStore', () => {
 
   async function load() {
     const loading = store.load();
-    http
-      .expectOne(url)
-      .flush([makeMail(), makeMail({ id: 'draft', folder: 'drafts' })]);
+    http.expectOne(url).flush([makeMail(), makeMail({ id: 'draft', folder: 'drafts' })]);
     await loading;
   }
 
@@ -104,6 +102,30 @@ describe('MailStore', () => {
     restoreRequest.flush(makeMail({ id: 'draft', folder: 'drafts' }));
     await restore;
     expect(store.folderCounts().drafts).toBe(1);
+  });
+
+  it('keeps confirmed moves and deletions when a background list is stale', async () => {
+    const inbox = makeMail();
+    const trash = makeMail({ id: 'trash-1', folder: 'trash' });
+    const loading = store.load();
+    http.expectOne(url).flush([inbox, trash]);
+    await loading;
+
+    const moving = store.changeFolder(inbox.id, 'archive');
+    const refresh = store.refresh();
+    const list = http.expectOne(url);
+    const deleting = store.deleteMail(trash.id);
+    http.expectOne(url + '/mail-1/folder').flush({ ...inbox, folder: 'archive' });
+    http.expectOne(url + '/trash-1').flush(null);
+    await Promise.all([moving, deleting]);
+
+    const incoming = makeMail({ id: 'incoming', isRead: false });
+    list.flush([incoming, inbox, trash]);
+    await refresh;
+    expect(store.mails().map(({ id, folder }) => ({ id, folder }))).toEqual([
+      { id: incoming.id, folder: 'inbox' },
+      { id: inbox.id, folder: 'archive' },
+    ]);
   });
 
   it('updates an existing draft instead of posting another letter', async () => {

@@ -176,6 +176,7 @@
 
 .mail-view__text {
   line-height: t.$line-height-relaxed;
+  white-space: pre-wrap;
 
   p {
     margin: 0 0 t.$spacing-4;
@@ -184,6 +185,10 @@
   p:last-child {
     margin-bottom: 0;
   }
+}
+
+.mail-view__schedule-status {
+  color: t.$primary-active;
 }
 
 .mail-view__footer {

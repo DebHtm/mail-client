@@ -85,6 +85,13 @@
   color: t.$text-secondary;
 }
 
+.mail-card__schedule {
+  display: block;
+  color: t.$primary-active;
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-medium;
+}
+
 @media (max-width: 480px) {
   .mail-card {
     gap: t.$spacing-2;

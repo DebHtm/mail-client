@@ -23,7 +23,7 @@ export class MailStore {
   private readonly pendingIdsState = signal<readonly string[]>([]);
   private readonly actionErrorState = signal<string | null>(null);
   private loaded = false;
-  private creationsDuringLoad: Set<string> | null = null;
+  private changesDuringFetch: Set<string> | null = null;
 
   readonly mails = this.mailsState.asReadonly();
   readonly folder = this.folderState.asReadonly();
@@ -36,8 +36,9 @@ export class MailStore {
   readonly selectedMail = computed(
     () => this.mailsState().find((mail) => mail.id === this.selectedIdState()) ?? null,
   );
-  readonly mailUnavailable = computed(() =>
-    this.selectedIdState() !== null && !this.loading() && !this.error() && !this.selectedMail(),
+  readonly mailUnavailable = computed(
+    () =>
+      this.selectedIdState() !== null && !this.loading() && !this.error() && !this.selectedMail(),
   );
   readonly folderCounts = computed(() => countFolders(this.mailsState()));
   readonly visibleMails = computed(() =>
@@ -70,25 +71,41 @@ export class MailStore {
   }
 
   async load(): Promise<void> {
-    if (this.loadingState() || this.loaded) return;
-    const createdIds = new Set<string>();
-    this.creationsDuringLoad = createdIds;
-    this.loadingState.set(true);
-    this.errorState.set(null);
+    if (!this.loaded) await this.fetchMails(true);
+  }
+
+  refresh(): Promise<void> {
+    return this.fetchMails(false);
+  }
+
+  private async fetchMails(showLoading: boolean): Promise<void> {
+    if (this.changesDuringFetch) return;
+    const changedIds = new Set(this.pendingIdsState());
+    this.changesDuringFetch = changedIds;
+    if (showLoading) {
+      this.loadingState.set(true);
+      this.errorState.set(null);
+    }
     try {
       const fetched = await this.request(this.api.fetchMails());
-      const fetchedIds = new Set(fetched.map((mail) => mail.id));
-      const missingCreations = this.mailsState().filter(
-        (mail) => createdIds.has(mail.id) && !fetchedIds.has(mail.id),
-      );
-      this.mailsState.set([...fetched, ...missingCreations]);
+      if (this.destroyRef.destroyed) return;
+      const byId = new Map(fetched.map((mail) => [mail.id, mail]));
+      // The response can predate writes made while the list was in flight.
+      for (const mail of this.mailsState()) {
+        if (changedIds.delete(mail.id)) byId.set(mail.id, mail);
+      }
+      for (const id of changedIds) byId.delete(id);
+      this.mailsState.set([...byId.values()]);
       this.loaded = true;
+      this.errorState.set(null);
       await this.markSelectedAsRead();
     } catch {
-      if (!this.destroyRef.destroyed) this.errorState.set('Не удалось загрузить письма');
+      if (showLoading && !this.destroyRef.destroyed) {
+        this.errorState.set('Не удалось загрузить письма');
+      }
     } finally {
-      this.creationsDuringLoad = null;
-      this.loadingState.set(false);
+      this.changesDuringFetch = null;
+      if (showLoading) this.loadingState.set(false);
     }
   }
 
@@ -103,7 +120,7 @@ export class MailStore {
   private async saveNewMail(source: Observable<Mail>): Promise<SaveResult<Mail>> {
     try {
       const created = await this.request(source);
-      this.creationsDuringLoad?.add(created.id);
+      this.changesDuringFetch?.add(created.id);
       this.mailsState.update((mails) =>
         mails.some((mail) => mail.id === created.id) ? mails : [...mails, created],
       );
@@ -125,6 +142,14 @@ export class MailStore {
 
   assignSpace(id: string, spaceId: string | null): Promise<SaveResult<Mail>> {
     return this.updateMail(id, this.api.assignSpace(id, spaceId));
+  }
+
+  reschedule(id: string, scheduledAt: string): Promise<SaveResult<Mail>> {
+    return this.updateMail(id, this.api.reschedule(id, scheduledAt));
+  }
+
+  cancelSchedule(id: string): Promise<SaveResult<Mail>> {
+    return this.updateMail(id, this.api.cancelSchedule(id));
   }
 
   changeFolder(id: string, folder: MovableFolder): Promise<SaveResult<Mail>> {
@@ -190,6 +215,7 @@ export class MailStore {
 
   private startMutation(id: string): boolean {
     if (this.isPending(id)) return false;
+    this.changesDuringFetch?.add(id);
     this.actionErrorState.set(null);
     this.pendingIdsState.update((ids) => [...ids, id]);
     return true;

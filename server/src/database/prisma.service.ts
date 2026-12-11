@@ -28,6 +28,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.database;
   }
 
+  get configured(): boolean {
+    return this.database !== undefined;
+  }
+
   async onModuleInit(): Promise<void> {
     await this.database?.$connect();
   }

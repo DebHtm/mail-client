@@ -1,4 +1,13 @@
-import { Component, input, output, type OnChanges, type SimpleChanges } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  type OnChanges,
+  type SimpleChanges,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LucideAngularModule, FolderArchive, FolderSymlink, SendHorizontal } from 'lucide-angular';
@@ -7,10 +16,13 @@ import type { MovableFolder } from '../../models/mail-folder';
 import type { Space } from '../../models/space';
 import type { ReplyReceipt, ReplyRequest } from '../../models/mail-commands';
 import { trimmedRequired } from '../../../../shared/forms/trimmed-required';
+import { SERVER_API_BASE_URL } from '../../../../server-api.config';
+import { linkedParagraphs } from '../../domain/mail-links';
+import { MailScheduleForm } from '../mail-schedule-form/mail-schedule-form';
 
 @Component({
   selector: 'app-mail-info',
-  imports: [DatePipe, ReactiveFormsModule, LucideAngularModule],
+  imports: [DatePipe, ReactiveFormsModule, LucideAngularModule, MailScheduleForm],
   templateUrl: './mail-info.html',
   styleUrl: './mail-info.scss',
 })
@@ -34,7 +46,14 @@ export class MailInfo implements OnChanges {
   readonly trashRequested = output<string>();
   readonly restoreRequested = output<string>();
   readonly deleteRequested = output<string>();
+  readonly rescheduleRequested = output<string>();
+  readonly cancelScheduleRequested = output<void>();
   protected readonly spaceControl = new FormControl('', { nonNullable: true });
+  protected readonly schedulePicker = signal(false);
+  protected readonly paragraphs = computed(() =>
+    linkedParagraphs(this.mail().body, this.mail().links ?? []),
+  );
+  private readonly apiUrl = inject(SERVER_API_BASE_URL);
 
   readonly form = new FormGroup({
     body: new FormControl('', { nonNullable: true, validators: [trimmedRequired] }),
@@ -50,6 +69,14 @@ export class MailInfo implements OnChanges {
     if (changes['mail'] && previousMail?.id !== this.mail().id) {
       this.form.reset();
     }
+    if (
+      changes['mail'] &&
+      (previousMail?.id !== this.mail().id ||
+        previousMail?.scheduledAt !== this.mail().scheduledAt ||
+        this.mail().scheduleFailed)
+    ) {
+      this.schedulePicker.set(false);
+    }
     if (changes['replySaved']) {
       const receipt = this.replySaved();
       if (
@@ -59,6 +86,10 @@ export class MailInfo implements OnChanges {
         this.form.reset();
       }
     }
+  }
+
+  protected attachmentUrl(id: string): string {
+    return `${this.apiUrl}/emails/${encodeURIComponent(this.mail().id)}/attachments/${encodeURIComponent(id)}`;
   }
 
   submitReply(): void {

@@ -1,4 +1,5 @@
 import type { MailFolder, RestorableFolder } from './mail-folder';
+import type { MailAttachment, MailLink } from './mail-content';
 import type { MailColor, Space } from './space';
 
 export interface MailSender {
@@ -22,6 +23,10 @@ export interface Mail {
   readonly preview: string;
   readonly summary: string;
   readonly body: readonly string[];
+  readonly links?: readonly MailLink[];
+  readonly attachments?: readonly MailAttachment[];
+  readonly scheduledAt?: string | null;
+  readonly scheduleFailed?: boolean;
   readonly quickReplies: readonly string[];
   readonly createdAt: string;
   readonly inReplyToId?: string | null;

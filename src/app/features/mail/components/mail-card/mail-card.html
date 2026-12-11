@@ -14,6 +14,15 @@
       }}</time>
     </span>
     <span class="mail-card__subject">{{ mail().subject || '(Без темы)' }}</span>
+    @if (mail().scheduledAt; as scheduledAt) {
+      <span class="mail-card__schedule">
+        @if (mail().scheduleFailed) {
+          Не отправлено
+        } @else {
+          Запланировано · {{ scheduledAt | date: 'dd.MM.yyyy HH:mm' }}
+        }
+      </span>
+    }
     <span class="mail-card__preview">{{ mail().preview }}</span>
   </span>
 </button>

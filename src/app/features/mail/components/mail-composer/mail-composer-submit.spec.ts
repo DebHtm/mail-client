@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MailComposer } from './mail-composer';
 import type { Mail } from '../../models/mail';
+import type { ComposeMailRequest } from '../../models/mail-commands';
 
 describe('MailComposer submission', () => {
   async function setup() {
@@ -95,5 +96,83 @@ describe('MailComposer submission', () => {
     fixture.componentInstance.saveRequested.subscribe(() => (emitted = true));
     fixture.componentInstance.submit('drafts');
     expect(emitted).toBe(false);
+  });
+
+  it('inserts a link on selected text, edits it and removes the link without removing its text', async () => {
+    const fixture = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+    const body = root.querySelector<HTMLTextAreaElement>('#composer-message')!;
+    body.value = 'Read the guide today';
+    body.dispatchEvent(new Event('input'));
+    body.setSelectionRange(9, 14);
+    root.querySelector<HTMLButtonElement>('[aria-label="Добавить ссылку"]')!.click();
+    fixture.detectChanges();
+
+    const address = root.querySelector<HTMLInputElement>('[formControlName="url"]')!;
+    const label = root.querySelector<HTMLInputElement>('[formControlName="label"]')!;
+    expect(label.value).toBe('guide');
+    address.value = 'https://example.test/guide';
+    address.dispatchEvent(new Event('input'));
+    address.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    const updates: ComposeMailRequest[] = [];
+    fixture.componentInstance.saveRequested.subscribe((value) => updates.push(value));
+    body.value = 'Please Read the guide today';
+    body.dispatchEvent(new Event('input'));
+    fixture.componentInstance.submit('drafts');
+    expect(updates.at(-1)?.links).toEqual([
+      { start: 16, end: 21, url: 'https://example.test/guide' },
+    ]);
+
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[aria-label="Ссылки в письме"] button')!.click();
+    fixture.detectChanges();
+    const editedAddress = root.querySelector<HTMLInputElement>('[formControlName="url"]')!;
+    editedAddress.value = 'https://example.test/new-guide';
+    editedAddress.dispatchEvent(new Event('input'));
+    editedAddress.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    fixture.componentInstance.submit('drafts');
+    expect(updates.at(-1)?.links?.[0].url).toBe('https://example.test/new-guide');
+
+    root.querySelector<HTMLButtonElement>('[aria-label="Ссылки в письме"] button')!.click();
+    fixture.detectChanges();
+    Array.from(root.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === 'Убрать ссылку')!.click();
+    fixture.componentInstance.submit('drafts');
+    expect(updates.at(-1)?.links).toEqual([]);
+    expect(updates.at(-1)?.body).toBe('Please Read the guide today');
+  });
+
+  it('schedules a complete letter with the files still attached to it', async () => {
+    const fixture = await setup();
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.componentInstance.form.setValue({
+      recipient: 'anna@example.com',
+      subject: 'Later',
+      body: 'Message',
+      spaceId: '',
+    });
+    const updates: ComposeMailRequest[] = [];
+    fixture.componentInstance.saveRequested.subscribe((value) => updates.push(value));
+    const keep = new File(['report'], 'report.txt');
+    const remove = new File(['notes'], 'notes.txt');
+    const filePicker = root.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(filePicker, 'files', { value: [keep, remove] });
+    filePicker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('[aria-label="Убрать notes.txt"]')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Запланировать отправку"]')!.click();
+    fixture.detectChanges();
+
+    const field = root.querySelector<HTMLInputElement>('input[type=datetime-local]')!;
+    const date = new Date(Date.now() + 86_400_000);
+    date.setSeconds(0, 0);
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    field.value = localDate.toISOString().slice(0, 16);
+    field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(updates).toHaveLength(1);
+    expect(updates[0]).toMatchObject({ folder: 'sent', scheduledAt: date.toISOString(), files: [keep] });
   });
 });

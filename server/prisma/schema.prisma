@@ -61,30 +61,50 @@ enum MailFolder {
 }
 
 model Email {
-  id                String      @id @default(uuid()) @db.Uuid
-  ownerId           String      @map("owner_id") @db.Uuid
-  owner             User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  id                String            @id @default(uuid()) @db.Uuid
+  ownerId           String            @map("owner_id") @db.Uuid
+  owner             User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   folder            MailFolder
-  previousFolder    MailFolder? @map("previous_folder")
-  spaceId           String?     @map("space_id") @db.Uuid
-  space             Space?      @relation(fields: [ownerId, spaceId], references: [ownerId, id], onDelete: NoAction)
-  isRead            Boolean     @default(false) @map("is_read")
-  needsReply        Boolean     @default(false) @map("needs_reply")
-  senderName        String      @map("sender_name")
-  senderEmail       String      @map("sender_email")
-  senderInitials    String      @map("sender_initials")
-  senderAvatarUrl   String?     @map("sender_avatar_url")
-  senderAvatarTheme SpaceColor  @default(purple) @map("sender_avatar_theme")
+  previousFolder    MailFolder?       @map("previous_folder")
+  spaceId           String?           @map("space_id") @db.Uuid
+  space             Space?            @relation(fields: [ownerId, spaceId], references: [ownerId, id], onDelete: NoAction)
+  isRead            Boolean           @default(false) @map("is_read")
+  needsReply        Boolean           @default(false) @map("needs_reply")
+  senderName        String            @map("sender_name")
+  senderEmail       String            @map("sender_email")
+  senderInitials    String            @map("sender_initials")
+  senderAvatarUrl   String?           @map("sender_avatar_url")
+  senderAvatarTheme SpaceColor        @default(purple) @map("sender_avatar_theme")
   recipient         String
   subject           String
   preview           String
-  summary           String      @default("")
+  summary           String            @default("")
   body              String[]
-  quickReplies      String[]    @default([]) @map("quick_replies")
-  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  inReplyToId       String?     @map("in_reply_to_id") @db.Uuid
+  links             Json              @default("[]")
+  attachments       EmailAttachment[]
+  quickReplies      String[]          @default([]) @map("quick_replies")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  scheduledAt       DateTime?         @map("scheduled_at") @db.Timestamptz(3)
+  nextAttemptAt     DateTime?         @map("next_attempt_at") @db.Timestamptz(3)
+  scheduleFailed    Boolean           @default(false) @map("schedule_failed")
+  draftRevision     Int               @default(0) @map("draft_revision")
+  inReplyToId       String?           @map("in_reply_to_id") @db.Uuid
 
   @@index([ownerId, createdAt, id])
   @@index([ownerId, spaceId])
+  @@index([nextAttemptAt])
   @@map("emails")
+}
+
+model EmailAttachment {
+  id       String @id @default(uuid()) @db.Uuid
+  emailId  String @map("email_id") @db.Uuid
+  email    Email  @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  name     String @db.VarChar(255)
+  size     Int
+  position Int
+  content  Bytes
+
+  @@index([emailId])
+  @@map("email_attachments")
 }

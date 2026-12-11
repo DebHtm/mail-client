@@ -126,8 +126,14 @@ export class MailLayout implements OnInit {
       : await this.mailStore.createMail(values);
     if (this.destroyRef.destroyed) return;
     this.composerSaving.set(false);
-    if (result.ok) this.closeComposer();
-    else this.composerError.set(result.error);
+    if (result.ok) {
+      this.closeComposer();
+      if (result.value.scheduledAt) {
+        void this.router.navigate(['/mail', result.value.id], { queryParams: { folder: 'sent' } });
+      }
+    } else {
+      this.composerError.set(result.error);
+    }
   }
 
   protected async sendReply(request: ReplyRequest): Promise<void> {
@@ -141,5 +147,12 @@ export class MailLayout implements OnInit {
     this.replyingToId.set(null);
     if (result.ok) this.replyReceipt.set({ ...request, savedMailId: result.value.id });
     else this.replyError.set({ mailId: request.mailId, message: result.error });
+  }
+
+  protected async cancelSchedule(id: string): Promise<void> {
+    const result = await this.mailStore.cancelSchedule(id);
+    if (result.ok && !this.destroyRef.destroyed && this.mailStore.selectedMail()?.id === id) {
+      void this.router.navigate(['/mail', id], { queryParams: { folder: 'drafts' } });
+    }
   }
 }

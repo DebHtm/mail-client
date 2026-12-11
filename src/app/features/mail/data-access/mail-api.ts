@@ -20,11 +20,19 @@ export class MailApi {
   }
 
   createMail(values: ComposeMailRequest): Observable<Mail> {
-    return this.http.request<Mail>('POST', this.url, { ...values, spaceId: values.spaceId || null });
+    return this.http.request<Mail>('POST', this.url, this.composeBody(values));
   }
 
   updateDraft(id: string, values: ComposeMailRequest): Observable<Mail> {
-    return this.patch(id, 'draft', { ...values, spaceId: values.spaceId || null });
+    return this.patch(id, 'draft', this.composeBody(values));
+  }
+
+  reschedule(id: string, scheduledAt: string): Observable<Mail> {
+    return this.patch(id, 'schedule', { scheduledAt });
+  }
+
+  cancelSchedule(id: string): Observable<Mail> {
+    return this.http.request<Mail>('DELETE', `${this.mailUrl(id)}/schedule`);
   }
 
   reply({ mailId, body }: ReplyRequest): Observable<Mail> {
@@ -57,6 +65,15 @@ export class MailApi {
 
   private patch(id: string, action: string, body?: unknown): Observable<Mail> {
     return this.http.request<Mail>('PATCH', `${this.mailUrl(id)}/${action}`, body);
+  }
+
+  private composeBody({ files, ...values }: ComposeMailRequest) {
+    const message = { ...values, spaceId: values.spaceId || null };
+    if (!files?.length) return message;
+    const body = new FormData();
+    body.append('message', JSON.stringify(message));
+    for (const file of files) body.append('files', file);
+    return body;
   }
 
   private mailUrl(id: string): string {

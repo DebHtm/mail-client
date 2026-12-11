@@ -1,5 +1,6 @@
 import type { Mail, NewMail } from './mail';
 import type { ComposerFolder } from './mail-folder';
+import type { MailLink } from './mail-content';
 
 // Data owned by the editor; this is deliberately smaller than a persisted Mail.
 export interface ComposeMailRequest {
@@ -8,6 +9,10 @@ export interface ComposeMailRequest {
   readonly body: string;
   readonly spaceId: string;
   readonly folder: ComposerFolder;
+  readonly links?: readonly MailLink[];
+  readonly attachmentIds?: readonly string[];
+  readonly files?: readonly File[];
+  readonly scheduledAt?: string;
 }
 
 export interface ReplyRequest {

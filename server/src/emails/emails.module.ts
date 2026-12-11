@@ -3,10 +3,11 @@ import { AuthModule } from '../auth/auth.module';
 import { DatabaseModule } from '../database/database.module';
 import { EmailsController } from './emails.controller';
 import { EmailsService } from './emails.service';
+import { ScheduledDelivery } from './scheduled-delivery';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
   controllers: [EmailsController],
-  providers: [EmailsService],
+  providers: [EmailsService, ScheduledDelivery],
 })
 export class EmailsModule {}

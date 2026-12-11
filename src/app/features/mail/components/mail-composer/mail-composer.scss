@@ -83,14 +83,6 @@
     min-width: 0;
     gap: t.$spacing-2;
   }
-  &__recipient {
-    padding: t.$spacing-1 t.$spacing-4;
-    border-radius: t.$radius-full;
-    background: t.$primary-light;
-    color: t.$primary-active;
-    font-weight: t.$font-weight-medium;
-    overflow-wrap: anywhere;
-  }
   &__input {
     flex: 1;
     min-width: 0;
@@ -107,22 +99,6 @@
     }
     &--subject {
       font-weight: t.$font-weight-semibold;
-    }
-  }
-  &__workspace {
-    display: inline-flex;
-    align-items: center;
-    gap: t.$spacing-2;
-    padding: t.$spacing-1 t.$spacing-3;
-    border-radius: t.$radius-full;
-    background: t.$primary-soft;
-    color: t.$text-secondary;
-    white-space: nowrap;
-    > span {
-      width: t.$spacing-2;
-      height: t.$spacing-2;
-      border-radius: t.$radius-full;
-      background: t.$workspace-work;
     }
   }
   &__message {
@@ -143,6 +119,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: t.$spacing-2;
+    margin-block-start: t.$spacing-2;
   }
   &__attachment {
     display: inline-flex;
@@ -167,6 +144,21 @@
     color: t.$text-secondary;
     font-family: t.$font-monospace;
     white-space: nowrap;
+  }
+  &__panel {
+    display: grid;
+    gap: t.$spacing-3;
+    padding: t.$spacing-4 t.$spacing-8;
+    border-top: 1px solid t.$border-strong;
+    label {
+      display: grid;
+      gap: t.$spacing-1;
+    }
+    input {
+      padding: t.$spacing-2;
+      border: 1px solid t.$border-strong;
+      border-radius: t.$radius-sm;
+    }
   }
   &__footer {
     display: flex;
@@ -264,9 +256,6 @@
     }
     &__label {
       flex-basis: 100%;
-    }
-    &__workspace {
-      margin-left: auto;
     }
     &__message {
       min-height: 200px;

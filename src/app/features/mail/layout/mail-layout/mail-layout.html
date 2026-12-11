@@ -75,6 +75,8 @@
             (restoreRequested)="mailStore.restoreMail($event)"
             (deleteRequested)="mailStore.deleteMail($event)"
             (editRequested)="openComposer(mail)"
+            (rescheduleRequested)="mailStore.reschedule(mail.id, $event)"
+            (cancelScheduleRequested)="cancelSchedule(mail.id)"
           />
         </div>
       }
