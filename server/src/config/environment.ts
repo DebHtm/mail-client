@@ -28,7 +28,8 @@ export function validateEnvironment(
     throw new Error('NODE_ENV must be development, test or production');
   }
 
-  const rawOrigin = values.CORS_ORIGIN ?? 'http://localhost:4200';
+  const rawOrigin =
+    values.CORS_ORIGIN ?? values.RENDER_EXTERNAL_URL ?? 'http://localhost:4200';
   if (typeof rawOrigin !== 'string') {
     throw new Error('CORS_ORIGIN must be an HTTP or HTTPS origin');
   }

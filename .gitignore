@@ -49,3 +49,6 @@ Thumbs.db
 !.env.example
 !.env.sample
 !.env.template
+.neon
+/TEST_ACCOUNTS.md
+/TEST_ACCOUNTS.md
