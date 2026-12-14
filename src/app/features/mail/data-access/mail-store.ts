@@ -101,7 +101,7 @@ export class MailStore {
       await this.markSelectedAsRead();
     } catch {
       if (showLoading && !this.destroyRef.destroyed) {
-        this.errorState.set('Не удалось загрузить письма');
+        this.errorState.set('Could not load messages');
       }
     } finally {
       this.changesDuringFetch = null;
@@ -126,7 +126,7 @@ export class MailStore {
       );
       return { ok: true, value: created };
     } catch {
-      return { ok: false, error: 'Не удалось сохранить письмо. Попробуйте ещё раз.' };
+      return { ok: false, error: 'Could not save the message. Try again.' };
     }
   }
 
@@ -134,7 +134,7 @@ export class MailStore {
     if (this.mailsState().find((mail) => mail.id === id)?.folder !== 'drafts') {
       return Promise.resolve({
         ok: false,
-        error: 'Этот черновик больше недоступен для редактирования',
+        error: 'This draft can no longer be edited',
       });
     }
     return this.updateMail(id, this.api.updateDraft(id, changes));
@@ -159,7 +159,10 @@ export class MailStore {
   trashMail(id: string): Promise<SaveResult<Mail>> {
     const mail = this.mailsState().find((mail) => mail.id === id);
     if (!mail || mail.folder === 'trash') {
-      return Promise.resolve({ ok: false, error: 'Письмо уже в корзине или недоступно' });
+      return Promise.resolve({
+        ok: false,
+        error: 'The message is already in Trash or unavailable',
+      });
     }
     return this.updateMail(id, this.api.trash(id));
   }
@@ -167,23 +170,24 @@ export class MailStore {
   restoreMail(id: string): Promise<SaveResult<Mail>> {
     const mail = this.mailsState().find((mail) => mail.id === id);
     if (!mail || mail.folder !== 'trash') {
-      return Promise.resolve({ ok: false, error: 'Восстановить можно только письмо из корзины' });
+      return Promise.resolve({ ok: false, error: 'Only messages in Trash can be restored' });
     }
     return this.updateMail(id, this.api.restore(id));
   }
 
   async deleteMail(id: string): Promise<SaveResult<void>> {
     if (this.mailsState().find((mail) => mail.id === id)?.folder !== 'trash') {
-      return { ok: false, error: 'Окончательно удалить можно только письмо из корзины' };
+      return { ok: false, error: 'Only messages in Trash can be permanently deleted' };
     }
-    if (!this.startMutation(id)) return { ok: false, error: 'Дождитесь завершения операции' };
+    if (!this.startMutation(id))
+      return { ok: false, error: 'Wait for the current action to finish' };
     try {
       await this.request(this.api.deleteMail(id));
       this.mailsState.update((mails) => mails.filter((mail) => mail.id !== id));
       if (this.selectedIdState() === id) this.selectedIdState.set(null);
       return { ok: true, value: undefined };
     } catch {
-      const error = 'Не удалось удалить письмо';
+      const error = 'Could not delete the message';
       this.actionErrorState.set(error);
       return { ok: false, error };
     } finally {
@@ -199,13 +203,14 @@ export class MailStore {
   }
 
   private async updateMail(id: string, source: Observable<Mail>): Promise<SaveResult<Mail>> {
-    if (!this.startMutation(id)) return { ok: false, error: 'Дождитесь завершения операции' };
+    if (!this.startMutation(id))
+      return { ok: false, error: 'Wait for the current action to finish' };
     try {
       const updated = await this.request(source);
       this.mailsState.update((mails) => mails.map((mail) => (mail.id === id ? updated : mail)));
       return { ok: true, value: updated };
     } catch {
-      const error = 'Не удалось изменить письмо. Попробуйте ещё раз.';
+      const error = 'Could not update the message. Try again.';
       this.actionErrorState.set(error);
       return { ok: false, error };
     } finally {

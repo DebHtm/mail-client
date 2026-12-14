@@ -67,7 +67,7 @@ describe('MailLayout workflows', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ) as HTMLButtonElement[];
-    buttons.find((button) => button.textContent?.includes('Редактировать'))!.click();
+    buttons.find((button) => button.textContent?.includes('Edit'))!.click();
     fixture.detectChanges();
     const composer = fixture.debugElement.query(By.directive(MailComposer))
       .componentInstance as MailComposer;

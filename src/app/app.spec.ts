@@ -41,6 +41,33 @@ describe('App routing', () => {
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
+  it('switches the sign-in screen to Ukrainian and saves the language', async () => {
+    const { fixture, root, router, http } = await setup();
+    const navigation = router.navigateByUrl('/login');
+    const session = await vi.waitFor(() => http.expectOne(`${authUrl}/me`));
+    session.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await navigation;
+    fixture.detectChanges();
+
+    const document = TestBed.inject(DOCUMENT);
+    const picker = root.querySelector<HTMLSelectElement>('app-language-switch select')!;
+    expect(picker.value).toBe('en');
+    try {
+      picker.value = 'uk';
+      picker.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(root.querySelector('#auth-title')?.textContent).toBe('Увійти до пошти');
+      expect(document.documentElement.lang).toBe('uk');
+      expect(document.defaultView?.localStorage.getItem('mail-client.language')).toBe('uk');
+    } finally {
+      picker.value = 'en';
+      picker.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      document.defaultView?.localStorage.removeItem('mail-client.language');
+    }
+    http.verify();
+  });
+
   it('restores the session before opening a direct mail URL', async () => {
     const { fixture, root, router, http } = await setup();
     const navigation = router.navigateByUrl('/mail?folder=trash');
@@ -56,7 +83,7 @@ describe('App routing', () => {
     fixture.detectChanges();
     expect(root.querySelector('app-mail-layout app-mail-header')).not.toBeNull();
     expect(root.querySelector('.mail-header__email')?.textContent).toBe(profile.email);
-    expect(root.querySelector('.sidebar__link--active')?.textContent).toContain('Корзина');
+    expect(root.querySelector('.sidebar__link--active')?.textContent).toContain('Trash');
     http.verify();
   });
 
@@ -77,12 +104,12 @@ describe('App routing', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(router.parseUrl(router.url).queryParams['returnUrl']).toBe(returnUrl);
-    expect(root.querySelector('#auth-title')?.textContent).toBe('Помощь со входом');
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Sign-in help');
 
     root.querySelector<HTMLAnchorElement>('.auth-help__back')!.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Sign in to Mail');
 
     const passwordInput = root.querySelector<HTMLInputElement>('#auth-password')!;
     root.querySelector<HTMLButtonElement>('.auth-form__visibility')!.click();
@@ -100,7 +127,7 @@ describe('App routing', () => {
     registration.flush(profile, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(root.querySelector('p[role="status"]')?.textContent).toContain('Аккаунт создан');
+    expect(root.querySelector('p[role="status"]')?.textContent).toContain('Account created');
     expect(root.querySelector<HTMLInputElement>('#auth-password')?.value).toBe('');
 
     submitCredentials(root, profile.email, password);
@@ -125,7 +152,7 @@ describe('App routing', () => {
     fixture.detectChanges();
     expect(router.url).toBe('/login');
     expect(root.querySelector('app-mail-layout')).toBeNull();
-    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Sign in to Mail');
     http.verify();
   });
 
@@ -192,13 +219,13 @@ describe('App routing', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('app-mail-layout')).toBeNull();
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Не удалось проверить');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Could not check');
     root.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
     http.expectOne(`${authUrl}/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector('[role="alert"]')).toBeNull();
-    expect(root.querySelector('#auth-title')?.textContent).toBe('Войти в почту');
+    expect(root.querySelector('#auth-title')?.textContent).toBe('Sign in to Mail');
     http.verify();
   });
 

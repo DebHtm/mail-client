@@ -22,7 +22,7 @@ describe('MailSidebar', () => {
     const trash = fixture.nativeElement.querySelector(
       'a[aria-current="page"]',
     ) as HTMLAnchorElement;
-    expect(trash.textContent).toContain('Корзина');
+    expect(trash.textContent).toContain('Trash');
     expect(trash.querySelector('.sidebar__badge')?.textContent).toBe('1');
     expect(trash.getAttribute('href')).toContain('folder=trash');
   });

@@ -1,3 +1,4 @@
+import { Language } from '../../../../shared/i18n/language';
 import { DecimalPipe } from '@angular/common';
 import {
   Component,
@@ -37,6 +38,9 @@ const MAX_TOTAL_SIZE = 25_000_000;
   styleUrl: './mail-composer.scss',
 })
 export class MailComposer implements OnChanges {
+  private readonly language = inject(Language);
+  protected readonly t = this.language.text;
+  protected readonly locale = this.language.current;
   readonly draft = input<Mail | null>(null);
   readonly spaces = input<readonly Space[] | null>(null);
   readonly saving = input(false);
@@ -131,11 +135,11 @@ export class MailComposer implements OnChanges {
     if (!files.length || this.saving()) return;
     const attachments = [...this.attachments(), ...files];
     if (attachments.length > MAX_FILES) {
-      this.attachmentError.set('Можно прикрепить до 10 файлов.');
+      this.attachmentError.set('You can attach up to 10 files.');
     } else if (files.some((file) => file.size > MAX_FILE_SIZE)) {
-      this.attachmentError.set('Размер каждого файла должен быть не больше 10 МБ.');
+      this.attachmentError.set('Each file must be 10 MB or smaller.');
     } else if (attachments.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_SIZE) {
-      this.attachmentError.set('Общий размер вложений должен быть не больше 25 МБ.');
+      this.attachmentError.set('Total attachment size must be 25 MB or smaller.');
     } else {
       this.attachments.set(attachments);
       this.attachmentError.set('');
@@ -171,7 +175,7 @@ export class MailComposer implements OnChanges {
     const { url, label } = this.linkForm.getRawValue();
     const address = webAddress(url.trim());
     if (!address) {
-      this.linkError.set('Введите ссылку, начинающуюся с http:// или https://.');
+      this.linkError.set('Enter a URL that starts with http:// or https://.');
       return;
     }
     const text = label.trim() ? label : url.trim();

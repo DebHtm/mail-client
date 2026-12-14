@@ -35,6 +35,7 @@ type StoredEmail = Prisma.EmailGetPayload<{ include: typeof emailDetails }>;
 type Mailbox = { id: string; email: string };
 
 function toEmail(mail: StoredEmail) {
+  const legacySelf = mail.senderName === 'Вы' && mail.senderInitials === 'ВЫ';
   return {
     id: mail.id,
     folder: mail.folder,
@@ -43,9 +44,9 @@ function toEmail(mail: StoredEmail) {
     isRead: mail.isRead,
     needsReply: mail.needsReply,
     sender: {
-      name: mail.senderName,
+      name: legacySelf ? 'You' : mail.senderName,
       email: mail.senderEmail,
-      initials: mail.senderInitials,
+      initials: legacySelf ? 'YOU' : mail.senderInitials,
       avatarUrl: mail.senderAvatarUrl,
       avatarTheme: mail.senderAvatarTheme,
     },
@@ -82,9 +83,9 @@ function textFields(recipient: string, subject: string, body: string) {
 function senderFields(mailbox: Mailbox) {
   return {
     ownerId: mailbox.id,
-    senderName: 'Вы',
+    senderName: 'You',
     senderEmail: mailbox.email,
-    senderInitials: 'ВЫ',
+    senderInitials: 'YOU',
     isRead: true,
   };
 }
@@ -399,7 +400,7 @@ export class EmailsService {
     const recipientId = await this.findRecipientId(original.senderEmail);
     const fields = textFields(
       original.senderEmail,
-      `Ответ на: ${original.subject}`,
+      `Re: ${original.subject}`,
       body.trim(),
     );
     const created = await this.saveWithInboxCopy(

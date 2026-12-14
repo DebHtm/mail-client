@@ -7,7 +7,7 @@
     (logoutRequested)="logout()"
   />
   @if (logoutError(); as error) {
-    <p role="alert">{{ error }}</p>
+    <p role="alert">{{ t(error) }}</p>
   }
   <div class="mail-layout">
     <app-mail-sidebar
@@ -22,30 +22,32 @@
     <div class="mail-workspace" #workspace>
       <div class="mail-workspace__list">
         @if (spacesStore.error(); as error) {
-          <p role="alert">{{ error }}</p>
-          <button type="button" (click)="spacesStore.load()">Повторить загрузку пространств</button>
+          <p role="alert">{{ t(error) }}</p>
+          <button type="button" (click)="spacesStore.load()">
+            {{ t('Retry loading spaces') }}
+          </button>
         }
         @if (mailStore.actionError(); as error) {
-          <p role="alert">{{ error }}</p>
+          <p role="alert">{{ t(error) }}</p>
         }
         @if (navigationError(); as error) {
-          <p role="alert">{{ error }}</p>
+          <p role="alert">{{ t(error) }}</p>
         }
         @if (mailStore.mailUnavailable()) {
-          <p role="alert">Письмо недоступно</p>
+          <p role="alert">{{ t('Message unavailable') }}</p>
         }
         @if (mailStore.loading()) {
-          <p role="status">Загрузка писем…</p>
+          <p role="status">{{ t('Loading messages…') }}</p>
         } @else if (mailStore.error(); as error) {
-          <p role="alert">{{ error }}</p>
-          <button type="button" (click)="mailStore.load()">Повторить</button>
+          <p role="alert">{{ t(error) }}</p>
+          <button type="button" (click)="mailStore.load()">{{ t('Retry') }}</button>
         } @else {
           @if (!mailStore.visibleMails().length) {
             <p role="status">
               {{
                 mailStore.searchQuery().trim()
-                  ? 'По вашему запросу ничего не найдено'
-                  : 'Нет писем с выбранными фильтрами'
+                  ? t('No messages match your search')
+                  : t('No messages match these filters')
               }}
             </p>
           }

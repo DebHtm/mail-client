@@ -40,7 +40,7 @@ export class SpacesStore {
       this.spacesState.set([...fetched, ...missingCreations]);
       this.loaded = true;
     } catch {
-      if (!this.destroyRef.destroyed) this.errorState.set('Не удалось загрузить пространства');
+      if (!this.destroyRef.destroyed) this.errorState.set('Could not load spaces');
     } finally {
       this.creationsDuringLoad = null;
       this.loadingState.set(false);
@@ -48,9 +48,9 @@ export class SpacesStore {
   }
 
   async createSpace(request: CreateSpaceRequest): Promise<SaveResult<Space>> {
-    if (this.savingState()) return { ok: false, error: 'Пространство уже сохраняется' };
+    if (this.savingState()) return { ok: false, error: 'Space is already being saved' };
     const name = request.name.trim();
-    if (!name) return { ok: false, error: 'Укажите название пространства' };
+    if (!name) return { ok: false, error: 'Enter a space name' };
     this.savingState.set(true);
     this.saveErrorState.set(null);
     try {
@@ -63,7 +63,7 @@ export class SpacesStore {
       );
       return { ok: true, value: space };
     } catch {
-      const error = 'Не удалось создать пространство. Попробуйте ещё раз.';
+      const error = 'Could not create the space. Try again.';
       this.saveErrorState.set(error);
       return { ok: false, error };
     } finally {

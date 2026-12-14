@@ -1,3 +1,4 @@
+import { Language } from '../../../../shared/i18n/language';
 import { Component, computed, DestroyRef, inject, signal, type OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,6 +25,7 @@ import { ResizePane } from '../../../../shared/directives/resize-pane';
   styleUrl: './mail-layout.scss',
 })
 export class MailLayout implements OnInit {
+  protected readonly t = inject(Language).text;
   protected readonly mailStore = inject(MailStore);
   protected readonly spacesStore = inject(SpacesStore);
   protected readonly currentUser = inject(CURRENT_MAIL_USER);
@@ -68,7 +70,7 @@ export class MailLayout implements OnInit {
       await this.session.logout();
       await this.router.navigateByUrl('/login', { replaceUrl: true });
     } catch {
-      this.logoutError.set('Не удалось выйти из аккаунта. Попробуйте ещё раз.');
+      this.logoutError.set('Could not sign out. Try again.');
     } finally {
       this.loggingOut.set(false);
     }
@@ -112,7 +114,7 @@ export class MailLayout implements OnInit {
   protected openOriginalMail(id: string): void {
     const original = this.mailStore.mails().find((mail) => mail.id === id);
     if (!original) {
-      this.navigationError.set('Исходное письмо недоступно');
+      this.navigationError.set('Original message unavailable');
       return;
     }
     this.navigationError.set(null);

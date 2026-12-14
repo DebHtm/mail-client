@@ -3,7 +3,7 @@
     <aside class="mail-body__summary" aria-labelledby="mail-summary-title">
       <lucide-icon [img]="icons.summary" [size]="17" aria-hidden="true" />
       <div>
-        <h2 id="mail-summary-title">Суть письма</h2>
+        <h2 id="mail-summary-title">{{ t('Message summary') }}</h2>
         <p>{{ mail().summary }}</p>
       </div>
     </aside>
@@ -29,7 +29,7 @@
     <section class="mail-body__resources" aria-labelledby="mail-links-title">
       <h2 id="mail-links-title" class="mail-body__resources-heading">
         <lucide-icon [img]="icons.link" [size]="18" aria-hidden="true" />
-        Ссылки в письме
+        {{ t('Links in this message') }}
       </h2>
       <ul class="mail-body__resource-list">
         @for (link of links(); track link.url) {
@@ -48,7 +48,7 @@
                 <span class="mail-body__card-detail">{{ link.address }}</span>
               </span>
               <span class="reader-card__action" aria-hidden="true">
-                Открыть
+                {{ t('Open') }}
                 <lucide-icon [img]="icons.external" [size]="15" aria-hidden="true" />
               </span>
             </a>
@@ -62,13 +62,13 @@
       <div class="mail-body__resources-header">
         <h2 id="mail-attachments-title" class="mail-body__resources-heading">
           <lucide-icon [img]="icons.paperclip" [size]="18" aria-hidden="true" />
-          Вложения
+          {{ t('Attachments') }}
         </h2>
         <span class="mail-body__attachment-count">{{ attachmentCount() }}</span>
         @if (attachments().length > 1) {
           <a class="mail-body__download-all" [href]="attachmentsUrl()" download="attachments.zip">
             <lucide-icon [img]="icons.download" [size]="16" aria-hidden="true" />
-            Скачать все
+            {{ t('Download all') }}
           </a>
         }
       </div>
@@ -79,7 +79,7 @@
               class="reader-card mail-body__resource"
               [href]="attachmentUrl(attachment.id)"
               [attr.download]="attachment.name"
-              [attr.aria-label]="'Скачать ' + attachment.name + ', ' + attachment.displaySize"
+              [attr.aria-label]="t('Download ') + attachment.name + ', ' + attachment.displaySize"
               [title]="attachment.name"
             >
               <span

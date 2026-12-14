@@ -12,7 +12,7 @@ export interface CreateSpaceRequest {
 }
 
 export const SPACE_COLORS: readonly { value: MailColor; label: string }[] = [
-  { value: 'purple', label: 'Фиолетовый' },
-  { value: 'orange', label: 'Оранжевый' },
-  { value: 'teal', label: 'Бирюзовый' },
+  { value: 'purple', label: 'Purple' },
+  { value: 'orange', label: 'Orange' },
+  { value: 'teal', label: 'Teal' },
 ];

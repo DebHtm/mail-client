@@ -1,25 +1,22 @@
 <button type="button" class="mail-card" (click)="mailSelected.emit(mail().id)">
-  <img
-    [src]="mail().sender.avatarUrl ?? 'images/user.png'"
-    [alt]="mail().sender.name"
-    class="mail-card__avatar"
-  />
+  <img [src]="mail().sender.avatarUrl ?? 'images/user.png'" alt="" class="mail-card__avatar" />
   <span class="mail-card__content">
     <span class="mail-card__header">
       <span class="mail-card__sender"
-        >{{ mail().sender.name }}{{ mail().folder === 'drafts' ? ' (Черновик)' : '' }}</span
+        >{{ mail().sender.name === 'You' ? t('You') : mail().sender.name
+        }}{{ mail().folder === 'drafts' ? t(' (Draft)') : '' }}</span
       >
       <time class="mail-card__date" [attr.datetime]="mail().createdAt">{{
-        mail().createdAt | date: 'dd.MM.yyyy'
+        mail().createdAt | date: 'mediumDate' : undefined : locale()
       }}</time>
     </span>
-    <span class="mail-card__subject">{{ mail().subject || '(Без темы)' }}</span>
+    <span class="mail-card__subject">{{ mail().subject || t('(No subject)') }}</span>
     @if (mail().scheduledAt; as scheduledAt) {
       <span class="mail-card__schedule">
         @if (mail().scheduleFailed) {
-          Не отправлено
+          {{ t('Not sent') }}
         } @else {
-          Запланировано · {{ scheduledAt | date: 'dd.MM.yyyy HH:mm' }}
+          {{ t('Scheduled') }} · {{ scheduledAt | date: 'medium' : undefined : locale() }}
         }
       </span>
     }

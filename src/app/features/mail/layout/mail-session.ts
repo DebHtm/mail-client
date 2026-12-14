@@ -23,9 +23,9 @@ const MAIL_REFRESH_INTERVAL_MS = 15_000;
         const profile = inject(AuthSession).profile();
         if (!profile) throw new Error('The mail screen requires an authenticated user');
         return {
-          name: 'Вы',
+          name: 'You',
           email: profile.email,
-          initials: 'ВЫ',
+          initials: 'YOU',
           avatarUrl: null,
           avatarTheme: 'purple',
         };

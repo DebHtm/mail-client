@@ -8,12 +8,12 @@
   (modalDismiss)="dismiss()"
 >
   <header class="composer__header">
-    <h2 id="composer-title">{{ draft() ? 'Редактирование черновика' : 'Новое письмо' }}</h2>
-    <p>Черновик письма</p>
+    <h2 id="composer-title">{{ draft() ? t('Edit draft') : t('New message') }}</h2>
+    <p>{{ t('Message draft') }}</p>
     <button
       class="composer__close"
       type="button"
-      aria-label="Закрыть"
+      [attr.aria-label]="t('Close')"
       [disabled]="saving()"
       (click)="close()"
     >
@@ -21,29 +21,31 @@
     </button>
   </header>
   @if (saveError(); as error) {
-    <p class="composer__error" role="alert">{{ error }}</p>
+    <p class="composer__error" role="alert">{{ t(error) }}</p>
   }
   <form id="composer-form" [formGroup]="form" (ngSubmit)="submit('sent')">
     <div class="composer__body">
       <div class="composer__row">
-        <label class="composer__label" for="composer-recipient">Кому</label>
+        <label class="composer__label" for="composer-recipient">{{ t('To') }}</label>
         <div class="composer__recipients">
           <input
             id="composer-recipient"
             class="composer__input"
             type="email"
-            placeholder="Добавить получателя…"
+            [placeholder]="t('Add a recipient…')"
             formControlName="recipient"
           />
           @if (form.controls.recipient.touched && form.controls.recipient.invalid) {
-            <span class="composer__error" role="alert">Введите корректный email получателя</span>
+            <span class="composer__error" role="alert">{{
+              t('Enter a valid recipient email address')
+            }}</span>
           }
         </div>
         @if (spaces()) {
-          <label for="composer-space">Пространство</label>
+          <label for="composer-space">{{ t('Space') }}</label>
 
           <select id="composer-space" formControlName="spaceId">
-            <option value="">Без пространства</option>
+            <option value="">{{ t('No space') }}</option>
 
             @for (space of availableSpaces(); track space.id) {
               <option [value]="space.id">{{ space.name }}</option>
@@ -52,33 +54,37 @@
         }
       </div>
       <div class="composer__row">
-        <label class="composer__label" for="composer-subject">Тема</label>
+        <label class="composer__label" for="composer-subject">{{ t('Subject') }}</label>
         <input
           id="composer-subject"
           class="composer__input composer__input--subject"
           type="text"
-          placeholder="Тема письма"
+          [placeholder]="t('Message subject')"
           formControlName="subject"
         />
         @if (form.controls.subject.touched && form.controls.subject.invalid) {
-          <span class="composer__error" role="alert">Укажите тему письма</span>
+          <span class="composer__error" role="alert">{{ t('Enter a subject') }}</span>
         }
       </div>
-      <label class="composer__sr-only" for="composer-message">Текст письма</label>
+      <label class="composer__sr-only" for="composer-message">{{ t('Message body') }}</label>
       <textarea
         #messageField
         id="composer-message"
         class="composer__message"
-        placeholder="Напишите сообщение…"
+        [placeholder]="t('Write a message…')"
         formControlName="body"
         [readOnly]="saving() || tool() === 'link'"
         (input)="bodyEdited(messageField.value)"
       ></textarea>
       @if (form.controls.body.touched && form.controls.body.invalid) {
-        <p class="composer__error" role="alert">Напишите текст письма</p>
+        <p class="composer__error" role="alert">{{ t('Enter a message') }}</p>
       }
       @if (links().length) {
-        <div class="composer__attachments" role="group" aria-label="Ссылки в письме">
+        <div
+          class="composer__attachments"
+          role="group"
+          [attr.aria-label]="t('Links in this message')"
+        >
           @for (link of links(); track link) {
             <button
               type="button"
@@ -94,24 +100,24 @@
       }
       <input #filePicker type="file" multiple hidden (change)="addFiles(filePicker)" />
       @if (attachments().length) {
-        <div class="composer__attachments" role="group" aria-label="Вложения">
+        <div class="composer__attachments" role="group" [attr.aria-label]="t('Attachments')">
           @for (file of attachments(); track $index) {
             <span class="composer__attachment">
               <lucide-icon [img]="icons.file" [size]="20" aria-hidden="true" />
               <span class="composer__filename">{{ file.name }}</span>
               <span class="composer__filesize">
                 @if (file.size < 1000) {
-                  {{ file.size }} Б
+                  {{ file.size }} {{ t('B') }}
                 } @else if (file.size < 1000000) {
-                  {{ file.size / 1000 | number: '1.0-1' }} КБ
+                  {{ file.size / 1000 | number: '1.0-1' : locale() }} {{ t('KB') }}
                 } @else {
-                  {{ file.size / 1000000 | number: '1.0-1' }} МБ
+                  {{ file.size / 1000000 | number: '1.0-1' : locale() }} {{ t('MB') }}
                 }
               </span>
               <button
                 type="button"
                 [disabled]="saving()"
-                [attr.aria-label]="'Убрать ' + file.name"
+                [attr.aria-label]="t('Remove ') + file.name"
                 (click)="removeFile($index)"
               >
                 ×
@@ -121,7 +127,7 @@
         </div>
       }
       @if (attachmentError(); as error) {
-        <p class="composer__error" role="alert">{{ error }}</p>
+        <p class="composer__error" role="alert">{{ t(error) }}</p>
       }
     </div>
   </form>
@@ -130,32 +136,32 @@
       class="composer__panel"
       [formGroup]="linkForm"
       (ngSubmit)="applyLink()"
-      aria-label="Ссылка"
+      [attr.aria-label]="t('Link')"
     >
       <label>
-        Адрес
+        {{ t('URL') }}
         <input #linkAddress type="url" formControlName="url" placeholder="https://example.com" />
       </label>
       <label>
-        Текст ссылки
+        {{ t('Link text') }}
         <input type="text" formControlName="label" />
       </label>
       @if (linkError(); as error) {
-        <p class="composer__error" role="alert">{{ error }}</p>
+        <p class="composer__error" role="alert">{{ t(error) }}</p>
       }
       <div class="composer__actions">
-        <button type="submit">{{ editingLink() ? 'Сохранить ссылку' : 'Вставить ссылку' }}</button>
+        <button type="submit">{{ editingLink() ? t('Save link') : t('Insert link') }}</button>
         @if (editingLink()) {
-          <button type="button" (click)="unlink()">Убрать ссылку</button>
+          <button type="button" (click)="unlink()">{{ t('Remove link') }}</button>
         }
-        <button type="button" (click)="dismiss()">Закрыть</button>
+        <button type="button" (click)="dismiss()">{{ t('Close') }}</button>
       </div>
     </form>
   }
   @if (tool() === 'schedule') {
     <div class="composer__panel">
       <app-mail-schedule-form
-        confirmLabel="Запланировать"
+        [confirmLabel]="t('Schedule')"
         [saving]="saving()"
         (confirmed)="submit('sent', $event)"
         (dismissed)="dismiss()"
@@ -163,12 +169,12 @@
     </div>
   }
   <footer class="composer__footer">
-    <div class="composer__tools" role="group" aria-label="Инструменты письма">
+    <div class="composer__tools" role="group" [attr.aria-label]="t('Message tools')">
       <button
         class="composer__tool"
         type="button"
-        aria-label="Прикрепить файл"
-        title="Прикрепить файл"
+        [attr.aria-label]="t('Attach a file')"
+        [title]="t('Attach a file')"
         [disabled]="saving()"
         (click)="filePicker.click()"
       >
@@ -177,8 +183,8 @@
       <button
         class="composer__tool"
         type="button"
-        aria-label="Добавить ссылку"
-        title="Добавить ссылку"
+        [attr.aria-label]="t('Add a link')"
+        [title]="t('Add a link')"
         [disabled]="saving()"
         (click)="openLink()"
       >
@@ -187,8 +193,8 @@
       <button
         class="composer__tool"
         type="button"
-        aria-label="Запланировать отправку"
-        title="Запланировать отправку"
+        [attr.aria-label]="t('Schedule send')"
+        [title]="t('Schedule send')"
         [disabled]="saving()"
         (click)="openSchedule()"
       >
@@ -202,10 +208,10 @@
         [disabled]="saving()"
         (click)="submit('drafts')"
       >
-        Черновик
+        {{ t('Draft') }}
       </button>
       <button class="composer__cancel" type="button" [disabled]="saving()" (click)="close()">
-        Отмена
+        {{ t('Cancel') }}
       </button>
       <button
         class="composer__send"
@@ -213,7 +219,7 @@
         form="composer-form"
         [disabled]="saving() || tool() !== null"
       >
-        {{ saving() ? 'Сохранение…' : 'Отправить' }}
+        {{ saving() ? t('Saving…') : t('Send') }}
       </button>
     </div>
   </footer>

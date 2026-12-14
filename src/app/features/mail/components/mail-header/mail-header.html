@@ -1,9 +1,9 @@
 <header class="mail-header">
-  <a class="mail-header__brand" href="/" aria-label="Mail, к списку писем">
+  <a class="mail-header__brand" href="/" [attr.aria-label]="t('Mail, back to messages')">
     <span class="mail-header__mark">
       <lucide-icon [img]="icons.mail" [size]="22" aria-hidden="true" />
     </span>
-    Mail
+    {{ t('Mail') }}
   </a>
 
   <div class="mail-header__search" role="search">
@@ -16,8 +16,8 @@
     <input
       #searchInput
       type="search"
-      placeholder="Поиск писем в текущей папке"
-      aria-label="Поиск писем в текущей папке"
+      [placeholder]="t('Search messages in this folder')"
+      [attr.aria-label]="t('Search messages in this folder')"
       class="mail-header__search-input"
       [value]="searchQuery()"
       (input)="searchChanged.emit(searchInput.value)"
@@ -30,6 +30,7 @@
     />
   </div>
   <div class="mail-header__account">
+    <app-language-switch />
     <span class="mail-header__badge">
       <span class="mail-header__email" [title]="email()">{{ email() }}</span>
     </span>
@@ -39,7 +40,7 @@
       [disabled]="loggingOut()"
       (click)="logoutRequested.emit()"
     >
-      {{ loggingOut() ? 'Выходим…' : 'Выйти' }}
+      {{ loggingOut() ? t('Signing out…') : t('Sign out') }}
     </button>
   </div>
 </header>

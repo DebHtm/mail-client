@@ -105,7 +105,7 @@ describe('MailComposer submission', () => {
     body.value = 'Read the guide today';
     body.dispatchEvent(new Event('input'));
     body.setSelectionRange(9, 14);
-    root.querySelector<HTMLButtonElement>('[aria-label="Добавить ссылку"]')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Add a link"]')!.click();
     fixture.detectChanges();
 
     const address = root.querySelector<HTMLInputElement>('[formControlName="url"]')!;
@@ -126,7 +126,7 @@ describe('MailComposer submission', () => {
     ]);
 
     fixture.detectChanges();
-    root.querySelector<HTMLButtonElement>('[aria-label="Ссылки в письме"] button')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Links in this message"] button')!.click();
     fixture.detectChanges();
     const editedAddress = root.querySelector<HTMLInputElement>('[formControlName="url"]')!;
     editedAddress.value = 'https://example.test/new-guide';
@@ -136,10 +136,11 @@ describe('MailComposer submission', () => {
     fixture.componentInstance.submit('drafts');
     expect(updates.at(-1)?.links?.[0].url).toBe('https://example.test/new-guide');
 
-    root.querySelector<HTMLButtonElement>('[aria-label="Ссылки в письме"] button')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Links in this message"] button')!.click();
     fixture.detectChanges();
     Array.from(root.querySelectorAll('button'))
-      .find((button) => button.textContent?.trim() === 'Убрать ссылку')!.click();
+      .find((button) => button.textContent?.trim() === 'Remove link')!
+      .click();
     fixture.componentInstance.submit('drafts');
     expect(updates.at(-1)?.links).toEqual([]);
     expect(updates.at(-1)?.body).toBe('Please Read the guide today');
@@ -162,8 +163,8 @@ describe('MailComposer submission', () => {
     Object.defineProperty(filePicker, 'files', { value: [keep, remove] });
     filePicker.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    root.querySelector<HTMLButtonElement>('[aria-label="Убрать notes.txt"]')!.click();
-    root.querySelector<HTMLButtonElement>('[aria-label="Запланировать отправку"]')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Remove notes.txt"]')!.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Schedule send"]')!.click();
     fixture.detectChanges();
 
     const field = root.querySelector<HTMLInputElement>('input[type=datetime-local]')!;
@@ -173,6 +174,10 @@ describe('MailComposer submission', () => {
     field.value = localDate.toISOString().slice(0, 16);
     field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     expect(updates).toHaveLength(1);
-    expect(updates[0]).toMatchObject({ folder: 'sent', scheduledAt: date.toISOString(), files: [keep] });
+    expect(updates[0]).toMatchObject({
+      folder: 'sent',
+      scheduledAt: date.toISOString(),
+      files: [keep],
+    });
   });
 });

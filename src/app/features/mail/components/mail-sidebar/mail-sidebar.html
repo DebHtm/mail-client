@@ -1,7 +1,7 @@
-<aside class="sidebar" aria-label="Mail sidebar">
+<aside class="sidebar" [attr.aria-label]="t('Mail sidebar')">
   <button type="button" class="sidebar__btn" (click)="composeRequested.emit()">
     <lucide-icon name="mail-send" [img]="mailSendIcon" [size]="20" aria-hidden="true" />
-    Написать
+    {{ t('Compose') }}
   </button>
 
   <nav class="sidebar__nav">
@@ -19,17 +19,17 @@
             <span class="sidebar__folder-icon" aria-hidden="true">
               <lucide-icon [img]="folderIcons[folder.id]" [size]="20" />
             </span>
-            <span class="sidebar__label">{{ folder.label }}</span>
+            <span class="sidebar__label">{{ t(folder.label) }}</span>
             <span class="sidebar__badge">{{ folderCounts()[folder.id] }}</span>
           </a>
         </li>
       }
     </ul>
     <div class="sidebar__section">
-      <h2 class="sidebar__section-title">ПРОСТРАНСТВА</h2>
+      <h2 class="sidebar__section-title">{{ t('SPACES') }}</h2>
       <button type="button" class="sidebar__btn" (click)="spaceCreateRequested.emit()">
         <lucide-icon [img]="folderPlusIcon" [size]="20" aria-hidden="true" />
-        Добавить пространство
+        {{ t('Add space') }}
       </button>
       <ul class="sidebar__list">
         <li class="sidebar__item">
@@ -40,7 +40,7 @@
             class="sidebar__link"
             [class.sidebar__link--active]="selectedSpace() === null"
           >
-            Все пространства
+            {{ t('All spaces') }}
           </a>
         </li>
         @for (spac of spaces(); track spac.id) {

@@ -7,11 +7,11 @@ import { MailSession } from './features/mail/layout/mail-session';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'mail', pathMatch: 'full' },
-  { path: 'login/help', component: AuthHelp, title: 'Помощь со входом' },
-  { path: 'login', component: AuthPage, canActivate: [requireGuest], title: 'Вход в почту' },
+  { path: 'login/help', component: AuthHelp, title: 'Sign-in help' },
+  { path: 'login', component: AuthPage, canActivate: [requireGuest], title: 'Sign in to Mail' },
   {
     path: 'mail',
-    title: 'Почта',
+    title: 'Mail',
     component: MailSession,
     canActivate: [requireSession],
     children: [

@@ -187,3 +187,9 @@ $header-text-secondary: #515062;
     }
   }
 }
+
+@media (max-width: 480px) {
+  .mail-header__badge {
+    display: none;
+  }
+}

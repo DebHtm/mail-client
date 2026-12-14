@@ -1,22 +1,26 @@
 <app-auth-layout
-  heading="Помощь со входом"
-  description="Проверьте данные аккаунта, если не получается войти в почту."
+  [heading]="t('Sign-in help')"
+  [description]="t('Check your account details if you cannot sign in.')"
   [isHelpPage]="true"
 >
   <ol class="auth-help__steps">
-    <li>Введите полный email, который указали при создании аккаунта.</li>
-    <li>Введите пароль. Проверьте раскладку клавиатуры и клавишу Caps Lock.</li>
-    <li>Нажмите «Войти». Если сервер недоступен, попробуйте ещё раз через несколько минут.</li>
+    <li>{{ t('Enter the full email address you used to create your account.') }}</li>
+    <li>{{ t('Enter your password. Check your keyboard layout and Caps Lock.') }}</li>
+    <li>{{ t('Select Sign in. If the server is unavailable, try again in a few minutes.') }}</li>
   </ol>
 
   <section class="auth-help__recovery" aria-labelledby="auth-recovery-title">
-    <h2 id="auth-recovery-title">Забыли пароль?</h2>
+    <h2 id="auth-recovery-title">{{ t('Forgot your password?') }}</h2>
     <p>
-      Проверьте сохранённые пароли в браузере или менеджере паролей. Сброс пароля пока недоступен.
+      {{
+        t(
+          'Check your saved passwords in your browser or password manager. Password reset is currently unavailable.'
+        )
+      }}
     </p>
   </section>
 
-  <a class="auth-help__back" routerLink="/login" queryParamsHandling="preserve"
-    >Вернуться ко входу</a
-  >
+  <a class="auth-help__back" routerLink="/login" queryParamsHandling="preserve">{{
+    t('Back to sign in')
+  }}</a>
 </app-auth-layout>

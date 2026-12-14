@@ -1,4 +1,5 @@
-import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { Language } from '../../../../shared/i18n/language';
+import { inject, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
 function localDateTime(date: Date): string {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -10,7 +11,7 @@ function localDateTime(date: Date): string {
   template: `
     <form class="schedule-form" (submit)="$event.preventDefault(); submit()">
       <label>
-        Дата и время отправки
+        {{ t('Send date and time') }}
         <input
           #dateField
           type="datetime-local"
@@ -21,13 +22,15 @@ function localDateTime(date: Date): string {
           [attr.aria-invalid]="error() ? 'true' : null"
         />
       </label>
-      <span class="time-zone">Часовой пояс: {{ timeZone }}</span>
+      <span class="time-zone">{{ t('Time zone:') }} {{ timeZone }}</span>
       @if (error(); as message) {
-        <p role="alert">{{ message }}</p>
+        <p role="alert">{{ t(message) }}</p>
       }
       <div class="schedule-actions">
         <button type="submit" [disabled]="saving()">{{ confirmLabel() }}</button>
-        <button type="button" [disabled]="saving()" (click)="dismissed.emit()">Закрыть</button>
+        <button type="button" [disabled]="saving()" (click)="dismissed.emit()">
+          {{ t('Close') }}
+        </button>
       </div>
     </form>
   `,
@@ -51,6 +54,7 @@ function localDateTime(date: Date): string {
   `,
 })
 export class MailScheduleForm {
+  protected readonly t = inject(Language).text;
   readonly scheduledAt = input<string | null>(null);
   readonly saving = input(false);
   readonly confirmLabel = input.required<string>();
@@ -75,7 +79,7 @@ export class MailScheduleForm {
     const { value } = this.dateField().nativeElement;
     const date = new Date(value);
     if (!(date.getTime() > Date.now()) || localDateTime(date) !== value) {
-      this.error.set('Выберите будущую дату и время.');
+      this.error.set('Choose a date and time in the future.');
       return;
     }
     this.error.set('');

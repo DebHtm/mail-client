@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, ElementRef, inject, input, signal } from '@angular/core';
+import { Language } from '../i18n/language';
 
 export function clampPaneWidth(
   width: number,
@@ -14,7 +15,7 @@ export function clampPaneWidth(
   host: {
     role: 'separator',
     tabindex: '0',
-    'aria-label': 'Ширина открытого письма',
+    '[attr.aria-label]': "t('Message pane width')",
     'aria-orientation': 'vertical',
     '[attr.aria-valuenow]': 'widthPercent()',
     'aria-valuemin': '0',
@@ -28,6 +29,7 @@ export function clampPaneWidth(
   },
 })
 export class ResizePane {
+  protected readonly t = inject(Language).text;
   readonly appResizePane = input.required<HTMLElement>();
   protected readonly widthPercent = signal(55);
   private readonly handle = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -1,3 +1,4 @@
+import { Language } from '../../../../shared/i18n/language';
 import { Component, computed, inject, input } from '@angular/core';
 import {
   LucideAngularModule,
@@ -13,9 +14,6 @@ import { SERVER_API_BASE_URL } from '../../../../server-api.config';
 import { linkedParagraphs } from '../../domain/mail-links';
 import type { Mail } from '../../models/mail';
 
-const sizeFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-const filePlural = new Intl.PluralRules('ru');
-
 @Component({
   selector: 'app-mail-body',
   imports: [LucideAngularModule],
@@ -23,6 +21,8 @@ const filePlural = new Intl.PluralRules('ru');
   styleUrl: './mail-body.scss',
 })
 export class MailBody {
+  private readonly language = inject(Language);
+  protected readonly t = this.language.text;
   readonly mail = input.required<Mail>();
   protected readonly icons = {
     code: Code,
@@ -46,24 +46,33 @@ export class MailBody {
     }
     return [...links.values()];
   });
-  protected readonly attachments = computed(() =>
-    (this.mail().attachments ?? []).map((attachment) => {
+  protected readonly attachments = computed(() => {
+    const sizeFormat = new Intl.NumberFormat(this.language.current(), { maximumFractionDigits: 1 });
+    return (this.mail().attachments ?? []).map((attachment) => {
       const extension = /\.([a-z0-9]{1,10})$/i.exec(attachment.name)?.[1]?.toUpperCase();
       const { size } = attachment;
       const displaySize =
         size >= 1_000_000
-          ? `${sizeFormat.format(size / 1_000_000)} МБ`
+          ? `${sizeFormat.format(size / 1_000_000)} ${this.t('MB')}`
           : size >= 1_000
-            ? `${sizeFormat.format(size / 1_000)} КБ`
-            : `${sizeFormat.format(size)} Б`;
+            ? `${sizeFormat.format(size / 1_000)} ${this.t('KB')}`
+            : `${sizeFormat.format(size)} ${this.t('B')}`;
       return { ...attachment, extension, displaySize };
-    }),
-  );
+    });
+  });
   protected readonly attachmentCount = computed(() => {
     const count = this.attachments().length;
-    const forms = { one: 'файл', few: 'файла' };
-    const plural = filePlural.select(count);
-    return `${count} ${plural === 'one' || plural === 'few' ? forms[plural] : 'файлов'}`;
+    const locale = this.language.current();
+    const plural = new Intl.PluralRules(locale).select(count);
+    const label =
+      locale === 'uk'
+        ? { one: 'файл', few: 'файли', many: 'файлів', other: 'файлу' }[
+            plural as 'one' | 'few' | 'many' | 'other'
+          ]
+        : plural === 'one'
+          ? 'file'
+          : 'files';
+    return `${new Intl.NumberFormat(locale).format(count)} ${label}`;
   });
   protected readonly attachmentsUrl = computed(
     () => `${this.apiUrl}/emails/${encodeURIComponent(this.mail().id)}/attachments`,

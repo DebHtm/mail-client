@@ -3,14 +3,17 @@
     <span class="auth-layout__mark auth-layout__mark--small">
       <lucide-icon [img]="icons.mail" [size]="20" aria-hidden="true" />
     </span>
-    Почта
+    {{ t('Mail') }}
   </a>
-  @if (!isHelpPage()) {
-    <a class="auth-layout__help" routerLink="/login/help" queryParamsHandling="preserve">
-      <lucide-icon [img]="icons.help" [size]="17" aria-hidden="true" />
-      Помощь со входом
-    </a>
-  }
+  <div class="auth-layout__tools">
+    @if (!isHelpPage()) {
+      <a class="auth-layout__help" routerLink="/login/help" queryParamsHandling="preserve">
+        <lucide-icon [img]="icons.help" [size]="17" aria-hidden="true" />
+        {{ t('Sign-in help') }}
+      </a>
+    }
+    <app-language-switch />
+  </div>
 </header>
 
 <main class="auth-layout__main">
@@ -31,8 +34,8 @@
       [size]="15"
       aria-hidden="true"
     />
-    {{ secureConnection ? 'Защищённое соединение' : 'Соединение по HTTP' }}
+    {{ secureConnection ? t('Secure connection') : t('HTTP connection') }}
   </span>
-  <span>Конфиденциальность</span>
-  <span>Условия использования</span>
+  <span>{{ t('Privacy') }}</span>
+  <span>{{ t('Terms of use') }}</span>
 </footer>

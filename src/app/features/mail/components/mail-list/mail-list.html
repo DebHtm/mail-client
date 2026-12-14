@@ -1,7 +1,7 @@
 <div class="mail-list">
   @if (unreadMails().length) {
     <section class="mail-list__section">
-      <h2>НЕПРОЧИТАННЫЕ · {{ unreadMails().length }}</h2>
+      <h2>{{ t('UNREAD') }} · {{ unreadMails().length }}</h2>
       <ul class="mail-list__items">
         @for (mail of unreadMails(); track mail.id) {
           <li><app-mail-card [mail]="mail" (mailSelected)="mailSelected.emit($event)" /></li>
@@ -11,7 +11,7 @@
   }
   @if (todayMails().length) {
     <section class="mail-list__section">
-      <h2>СЕГОДНЯ</h2>
+      <h2>{{ t('TODAY') }}</h2>
       <ul class="mail-list__items">
         @for (mail of todayMails(); track mail.id) {
           <li><app-mail-card [mail]="mail" (mailSelected)="mailSelected.emit($event)" /></li>
@@ -21,7 +21,7 @@
   }
   @if (earlierMails().length) {
     <section class="mail-list__section">
-      <h2>РАНЕЕ</h2>
+      <h2>{{ t('EARLIER') }}</h2>
       <ul class="mail-list__items">
         @for (mail of earlierMails(); track mail.id) {
           <li><app-mail-card [mail]="mail" (mailSelected)="mailSelected.emit($event)" /></li>

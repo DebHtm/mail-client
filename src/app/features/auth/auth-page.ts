@@ -1,3 +1,4 @@
+import { Language } from '../../shared/i18n/language';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,6 +15,7 @@ import { AuthSession } from './auth-session';
   styleUrl: './auth-page.scss',
 })
 export class AuthPage {
+  protected readonly t = inject(Language).text;
   protected readonly session = inject(AuthSession);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -92,10 +94,10 @@ export class AuthPage {
 
   private errorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 401) return 'Неверный email или пароль.';
-      if (error.status === 409) return 'Аккаунт с таким email уже существует.';
-      if (error.status === 400) return 'Проверьте email и пароль.';
+      if (error.status === 401) return 'Incorrect email address or password.';
+      if (error.status === 409) return 'An account with this email address already exists.';
+      if (error.status === 400) return 'Check your email address and password.';
     }
-    return 'Не удалось связаться с сервером. Попробуйте ещё раз.';
+    return 'Could not reach the server. Try again.';
   }
 }

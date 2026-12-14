@@ -1,7 +1,7 @@
 <section class="mail-view" aria-labelledby="mail-subject">
   <header class="mail-view__header">
     <div class="mail-view__toolbar">
-      <div class="mail-view__actions" role="group" aria-label="Действия с письмом">
+      <div class="mail-view__actions" role="group" [attr.aria-label]="t('Message actions')">
         @if (mail().scheduledAt; as scheduledAt) {
           @if (!mail().scheduleFailed) {
             <button
@@ -10,7 +10,7 @@
               [disabled]="busy()"
               (click)="schedulePicker.set(true)"
             >
-              Перенести отправку
+              {{ t('Reschedule') }}
             </button>
           }
           <button
@@ -19,7 +19,7 @@
             [disabled]="busy()"
             (click)="cancelScheduleRequested.emit()"
           >
-            {{ mail().scheduleFailed ? 'Вернуть в черновики' : 'Отменить отправку' }}
+            {{ mail().scheduleFailed ? t('Move back to drafts') : t('Cancel scheduled send') }}
           </button>
         } @else {
           @if (mail().folder !== 'snoozed' && mail().folder !== 'trash') {
@@ -30,7 +30,7 @@
               (click)="folderChanged.emit('snoozed')"
             >
               <lucide-icon [img]="icons.snoozed" [size]="20" aria-hidden="true" />
-              Отложить
+              {{ t('Snooze') }}
             </button>
           }
           @if (mail().folder !== 'archive' && mail().folder !== 'trash') {
@@ -41,7 +41,7 @@
               (click)="folderChanged.emit('archive')"
             >
               <lucide-icon [img]="icons.archive" [size]="20" aria-hidden="true" />
-              В архив
+              {{ t('Move to archive') }}
             </button>
           }
           @if (mail().folder !== 'trash') {
@@ -52,7 +52,7 @@
               (click)="trashRequested.emit(mail().id)"
             >
               <lucide-icon [img]="icons.trash" [size]="17" aria-hidden="true" />
-              Удалить
+              {{ t('Delete') }}
             </button>
           } @else {
             <button
@@ -61,7 +61,7 @@
               [disabled]="busy()"
               (click)="restoreRequested.emit(mail().id)"
             >
-              Восстановить
+              {{ t('Restore') }}
             </button>
             <button
               type="button"
@@ -69,7 +69,7 @@
               [disabled]="busy()"
               (click)="deleteRequested.emit(mail().id)"
             >
-              Удалить полностью
+              {{ t('Delete permanently') }}
             </button>
           }
           @if (mail().folder === 'drafts') {
@@ -79,13 +79,13 @@
               [disabled]="busy()"
               (click)="editRequested.emit()"
             >
-              Редактировать
+              {{ t('Edit') }}
             </button>
           }
         }
       </div>
       <time class="mail-view__date" [attr.datetime]="mail().createdAt">
-        {{ mail().createdAt | date: 'dd.MM.yyyy · HH:mm' }}
+        {{ mail().createdAt | date: 'medium' : undefined : locale() }}
       </time>
     </div>
 
@@ -94,22 +94,24 @@
     }
 
     <h1 class="mail-view__subject" id="mail-subject">
-      {{ mail().subject || '(Без темы)' }}
+      {{ mail().subject || t('(No subject)') }}
     </h1>
     @if (mail().scheduledAt; as scheduledAt) {
       <p class="mail-view__schedule-status">
         @if (mail().scheduleFailed) {
-          Не отправлено. Получатель недоступен.
+          {{ t('Not sent. The recipient is unavailable.') }}
         } @else {
-          Запланировано на
-          <time [attr.datetime]="scheduledAt">{{ scheduledAt | date: 'dd.MM.yyyy · HH:mm' }}</time>
+          {{ t('Scheduled for') }}
+          <time [attr.datetime]="scheduledAt">{{
+            scheduledAt | date: 'medium' : undefined : locale()
+          }}</time>
         }
       </p>
       @if (schedulePicker()) {
         <app-mail-schedule-form
           [scheduledAt]="scheduledAt"
           [saving]="busy()"
-          confirmLabel="Перенести отправку"
+          [confirmLabel]="t('Reschedule')"
           (confirmed)="rescheduleRequested.emit($event)"
           (dismissed)="schedulePicker.set(false)"
         />
@@ -120,13 +122,17 @@
       @if (mail().sender.avatarUrl; as avatarUrl) {
         <img [src]="avatarUrl" alt="" class="mail-view__user" />
       } @else {
-        <span class="mail-view__user" aria-hidden="true">{{ mail().sender.initials }}</span>
+        <span class="mail-view__user" aria-hidden="true">{{
+          mail().sender.initials === 'YOU' ? t('YOU') : mail().sender.initials
+        }}</span>
       }
       <div class="mail-view__sender-info">
-        <span class="mail-view__sender-name">{{ mail().sender.name }}</span>
+        <span class="mail-view__sender-name">{{
+          mail().sender.name === 'You' ? t('You') : mail().sender.name
+        }}</span>
 
         <span class="mail-view__meta"
-          >кому: {{ mail().recipient }} · {{ mail().space?.name ?? 'Без пространства' }}</span
+          >{{ t('To:') }} {{ mail().recipient }} · {{ mail().space?.name ?? t('No space') }}</span
         >
       </div>
     </div>
@@ -134,20 +140,20 @@
 
   @if (spaces(); as availableSpaces) {
     <div class="mail-view__space-picker">
-      <label for="mail-space-select">Пространство</label>
+      <label for="mail-space-select">{{ t('Space') }}</label>
       <select
         #spaceSelect
         id="mail-space-select"
         [formControl]="spaceControl"
         (change)="spaceChanged.emit(spaceSelect.value || null)"
       >
-        <option value="">Без пространства</option>
+        <option value="">{{ t('No space') }}</option>
         @for (space of availableSpaces; track space.id) {
           <option [value]="space.id">{{ space.name }}</option>
         }
       </select>
       @if (busy()) {
-        <span role="status">Сохранение…</span>
+        <span role="status">{{ t('Saving…') }}</span>
       }
     </div>
   }
@@ -156,14 +162,18 @@
 
   @if (!mail().scheduledAt) {
     <footer class="mail-view__footer">
-      <div class="mail-view__quick-replies" role="group" aria-label="Варианты быстрого ответа">
+      <div
+        class="mail-view__quick-replies"
+        role="group"
+        [attr.aria-label]="t('Quick reply options')"
+      >
         @for (reply of mail().quickReplies; track $index) {
           <button type="button" class="mail-view__chip">{{ reply }}</button>
         }
       </div>
 
       @if (replyError(); as error) {
-        <p role="alert">{{ error }}</p>
+        <p role="alert">{{ t(error) }}</p>
       }
       <form
         class="mail-view__reply-form"
@@ -171,21 +181,23 @@
         [formGroup]="form"
         (ngSubmit)="submitReply()"
       >
-        <label for="reply-input" class="visually-hidden">Ответ для {{ mail().sender.name }}</label>
+        <label for="reply-input" class="visually-hidden"
+          >{{ t('Reply to ') }}{{ mail().sender.name }}</label
+        >
         <input
           id="reply-input"
           type="text"
           class="mail-view__input"
-          [placeholder]="'Ответ для ' + mail().sender.name"
+          [placeholder]="t('Reply to ') + mail().sender.name"
           autocomplete="off"
           formControlName="body"
         />
         @if (form.controls.body.touched && form.controls.body.invalid) {
-          <p class="mail-view__error" role="alert">Напишите текст письма</p>
+          <p class="mail-view__error" role="alert">{{ t('Enter a message') }}</p>
         }
         <button type="submit" class="mail-view__submit-btn" [disabled]="replySaving()">
           <lucide-icon [img]="icons.send" [size]="20" aria-hidden="true" />
-          Отправить
+          {{ t('Send') }}
         </button>
       </form>
     </footer>

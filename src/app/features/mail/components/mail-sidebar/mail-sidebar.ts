@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Language } from '../../../../shared/i18n/language';
+import { inject, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FolderPlus, LucideAngularModule } from 'lucide-angular';
 import { MAIL_FOLDERS, type FolderCounts, type MailFolder } from '../../models/mail-folder';
@@ -12,6 +13,7 @@ import { FOLDER_ICONS, MAIL_SEND_ICON } from '../../ui/mail-icons';
   styleUrl: './mail-sidebar.scss',
 })
 export class MailSidebar {
+  protected readonly t = inject(Language).text;
   protected readonly folderPlusIcon = FolderPlus;
   protected readonly mailSendIcon = MAIL_SEND_ICON;
   protected readonly folderIcons = FOLDER_ICONS;

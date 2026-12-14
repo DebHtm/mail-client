@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Language } from '../../shared/i18n/language';
+import { inject, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthLayout } from './auth-layout';
 
@@ -8,4 +9,6 @@ import { AuthLayout } from './auth-layout';
   templateUrl: './auth-help.html',
   styleUrl: './auth-help.scss',
 })
-export class AuthHelp {}
+export class AuthHelp {
+  protected readonly t = inject(Language).text;
+}

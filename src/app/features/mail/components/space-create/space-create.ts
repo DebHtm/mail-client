@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Language } from '../../../../shared/i18n/language';
+import { inject, Component, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, type ValidatorFn } from '@angular/forms';
 import { SPACE_COLORS, type CreateSpaceRequest, type MailColor } from '../../models/space';
 import { ModalKeyboard } from '../../../../shared/directives/modal-keyboard';
@@ -14,6 +15,7 @@ const spaceNameMaxLength: ValidatorFn = (control) =>
   styleUrl: './space-create.scss',
 })
 export class SpaceCreate {
+  protected readonly t = inject(Language).text;
   readonly saving = input(false);
   readonly saveError = input<string | null>(null);
   readonly createRequested = output<CreateSpaceRequest>();

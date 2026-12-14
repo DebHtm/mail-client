@@ -1,10 +1,10 @@
 export const MAIL_FOLDERS = [
-  { id: 'inbox', label: 'Входящие' },
-  { id: 'snoozed', label: 'Отложено' },
-  { id: 'sent', label: 'Отправлено' },
-  { id: 'drafts', label: 'Черновики' },
-  { id: 'archive', label: 'Архив' },
-  { id: 'trash', label: 'Корзина' },
+  { id: 'inbox', label: 'Inbox' },
+  { id: 'snoozed', label: 'Snoozed' },
+  { id: 'sent', label: 'Sent' },
+  { id: 'drafts', label: 'Drafts' },
+  { id: 'archive', label: 'Archive' },
+  { id: 'trash', label: 'Trash' },
 ] as const;
 
 export type MailFolder = (typeof MAIL_FOLDERS)[number]['id'];

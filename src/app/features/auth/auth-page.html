@@ -1,32 +1,34 @@
 <app-auth-layout
-  [heading]="registering() ? 'Создать аккаунт' : 'Войти в почту'"
+  [heading]="registering() ? t('Create an account') : t('Sign in to Mail')"
   [description]="
     registering()
-      ? 'Введите адрес электронной почты и придумайте пароль для нового аккаунта.'
-      : 'Введите адрес электронной почты и пароль от вашего аккаунта'
+      ? t('Enter your email address and choose a password.')
+      : t('Enter your email address and password.')
   "
 >
   @if (session.restoreFailed()) {
     <div class="auth-form__notice" role="alert">
-      Не удалось проверить текущий сеанс.
+      {{ t('Could not check your session.') }}
       <button
         type="button"
         class="auth-form__link"
         (click)="retrySession()"
         [disabled]="submitting() || session.restoring()"
       >
-        Повторить
+        {{ t('Retry') }}
       </button>
     </div>
   }
 
   @if (registered()) {
-    <p class="auth-form__notice" role="status">Аккаунт создан. Войдите с новым паролем.</p>
+    <p class="auth-form__notice" role="status">
+      {{ t('Account created. Sign in with your new password.') }}
+    </p>
   }
 
   <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="auth-form__field">
-      <label class="auth-form__label" for="auth-email">Email</label>
+      <label class="auth-form__label" for="auth-email">{{ t('Email') }}</label>
       <div class="auth-form__control">
         <lucide-icon [img]="icons.email" [size]="20" aria-hidden="true" />
         <input
@@ -47,21 +49,21 @@
       </div>
       @if (form.controls.email.touched && form.controls.email.invalid) {
         <p class="auth-form__message auth-form__message--error" id="email-error">
-          Укажите корректный email.
+          {{ t('Enter a valid email address.') }}
         </p>
       }
     </div>
 
     <div class="auth-form__field">
       <div class="auth-form__field-header">
-        <label class="auth-form__label" for="auth-password">Пароль</label>
+        <label class="auth-form__label" for="auth-password">{{ t('Password') }}</label>
         @if (!registering()) {
           <a
             class="auth-form__link auth-form__link--recovery"
             routerLink="/login/help"
             queryParamsHandling="preserve"
           >
-            Забыли пароль?
+            {{ t('Forgot your password?') }}
           </a>
         }
       </div>
@@ -72,7 +74,7 @@
           class="auth-form__input"
           [type]="passwordVisible() ? 'text' : 'password'"
           [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
-          placeholder="От 15 до 128 символов"
+          [placeholder]="t('15 to 128 characters')"
           formControlName="password"
           [readOnly]="submitting()"
           [attr.aria-invalid]="
@@ -83,7 +85,7 @@
         <button
           class="auth-form__visibility"
           type="button"
-          [attr.aria-label]="passwordVisible() ? 'Скрыть пароль' : 'Показать пароль'"
+          [attr.aria-label]="passwordVisible() ? t('Hide password') : t('Show password')"
           aria-controls="auth-password"
           (click)="passwordVisible.set(!passwordVisible())"
         >
@@ -96,15 +98,15 @@
       </div>
       @if (form.controls.password.touched && form.controls.password.invalid) {
         <p class="auth-form__message auth-form__message--error" id="password-hint">
-          Введите пароль от 15 до 128 символов.
+          {{ t('Enter a password between 15 and 128 characters.') }}
         </p>
       } @else {
-        <p class="auth-form__message" id="password-hint">Минимум 15 символов, максимум 128</p>
+        <p class="auth-form__message" id="password-hint">{{ t('15 to 128 characters') }}</p>
       }
     </div>
 
     @if (error(); as message) {
-      <p class="auth-form__message auth-form__message--error" role="alert">{{ message }}</p>
+      <p class="auth-form__message auth-form__message--error" role="alert">{{ t(message) }}</p>
     }
 
     <button
@@ -112,14 +114,14 @@
       type="submit"
       [disabled]="submitting() || session.restoring()"
     >
-      {{ submitting() ? 'Подождите…' : registering() ? 'Создать аккаунт' : 'Войти' }}
+      {{ submitting() ? t('Please wait…') : registering() ? t('Create an account') : t('Sign in') }}
     </button>
   </form>
 
   <div class="auth-form__footer">
-    <span>{{ registering() ? 'Уже есть аккаунт?' : 'Нет аккаунта?' }}</span>
+    <span>{{ registering() ? t('Already have an account?') : t('Need an account?') }}</span>
     <button type="button" class="auth-form__link" (click)="switchMode()" [disabled]="submitting()">
-      {{ registering() ? 'Войти' : 'Создать аккаунт' }}
+      {{ registering() ? t('Sign in') : t('Create an account') }}
     </button>
   </div>
 </app-auth-layout>

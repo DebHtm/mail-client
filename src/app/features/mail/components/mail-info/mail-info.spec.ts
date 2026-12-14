@@ -35,7 +35,7 @@ describe('MailInfo actions', () => {
     expect(cards[0].textContent).toContain('Guide');
     const files = root.querySelectorAll<HTMLAnchorElement>('.mail-body__attachment-list a');
     expect(files).toHaveLength(2);
-    expect(files[0].textContent).toContain('PDF · 142 КБ');
+    expect(files[0].textContent).toContain('PDF · 142 KB');
     expect(files[0].download).toBe('Report.PDF');
     expect(files[0].href).toBe('http://localhost:3001/emails/mail-1/attachments/pdf-1');
     expect(root.querySelector<HTMLAnchorElement>('.mail-body__download-all')?.href).toBe(
@@ -66,9 +66,9 @@ describe('MailInfo actions', () => {
     const buttons = Array.from(
       fixture.nativeElement.querySelectorAll('button'),
     ) as HTMLButtonElement[];
-    buttons.find((button) => button.textContent?.includes('Восстановить'))!.click();
+    buttons.find((button) => button.textContent?.includes('Restore'))!.click();
     expect(restored).toBe('mail-1');
-    expect(buttons.some((button) => button.textContent?.includes('Удалить полностью'))).toBe(true);
-    expect(buttons.some((button) => button.textContent?.includes('В архив'))).toBe(false);
+    expect(buttons.some((button) => button.textContent?.includes('Delete permanently'))).toBe(true);
+    expect(buttons.some((button) => button.textContent?.includes('Move to archive'))).toBe(false);
   });
 });

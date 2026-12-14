@@ -1,4 +1,6 @@
+import { Language } from '../../../../shared/i18n/language';
 import {
+  inject,
   Component,
   input,
   output,
@@ -32,6 +34,9 @@ import { MailOriginal } from './mail-original';
   styleUrl: './mail-info.scss',
 })
 export class MailInfo implements OnChanges {
+  private readonly language = inject(Language);
+  protected readonly t = this.language.text;
+  protected readonly locale = this.language.current;
   protected readonly icons = {
     archive: Archive,
     send: SendHorizontal,

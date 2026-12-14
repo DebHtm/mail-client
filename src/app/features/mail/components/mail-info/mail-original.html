@@ -5,29 +5,29 @@
   </span>
   <div class="reader-card__content">
     <div class="mail-original__meta">
-      <strong>Ответ на письмо</strong>
+      <strong>{{ t('Reply to a message') }}</strong>
       @if (original) {
         <span class="mail-original__details">
-          {{ original.sender.name }}
+          {{ original.sender.name === 'You' ? t('You') : original.sender.name }}
           <span aria-hidden="true">·</span>
           <time [attr.datetime]="original.createdAt">
-            {{ original.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+            {{ original.createdAt | date: 'medium' : undefined : locale() }}
           </time>
         </span>
       }
     </div>
     <span class="reader-card__title">
-      {{ original ? original.subject || '(Без темы)' : 'Исходное письмо недоступно' }}
+      {{ original ? original.subject || t('(No subject)') : t('Original message unavailable') }}
     </span>
   </div>
   @if (original) {
     <button
       type="button"
       class="reader-card__action mail-original__open"
-      aria-label="Перейти к исходному письму"
+      [attr.aria-label]="t('Go to original message')"
       (click)="openRequested.emit(original.id)"
     >
-      Перейти
+      {{ t('Go to message') }}
       <lucide-icon [img]="icons.arrow" [size]="16" aria-hidden="true" />
     </button>
   }

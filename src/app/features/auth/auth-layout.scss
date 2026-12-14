@@ -28,6 +28,13 @@
     padding-block: t.$spacing-7 t.$spacing-6;
   }
 
+  &__tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
   &__brand,
   &__help {
     display: inline-flex;
