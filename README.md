@@ -10,9 +10,16 @@
 
 ## Try it in two minutes
 
-1. Open the [live demo](https://mail-client-demo.onrender.com/) and create an account with a test email address.
-2. Create a second account in a separate browser profile or private window.
-3. Send a message to the second account. Open its Inbox to see the delivered copy, then reply or organize it in a space.
+Open the [demo sign-in page](https://mail-client-demo.onrender.com/login) and use either shared account. You can try the demo without registering.
+
+| Account | Email | Password |
+| --- | --- | --- |
+| Test A | `testa@mail.com` | `123456789012345` |
+| Test B | `testb@mail.com` | `123456789012345` |
+
+To try delivery, sign in as Test A and send a message to Test B. Open a private window or a separate browser profile, sign in as Test B, and check its Inbox. You can reply from there.
+
+These are public, shared mailboxes. Use sample messages and attachments.
 
 Delivery takes place between accounts in this app. External SMTP delivery and password reset are currently unavailable. The free hosting instance may take a moment to wake up after inactivity.
 
